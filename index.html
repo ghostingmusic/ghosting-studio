@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GHOSTING Cloud Studio v1.4.1</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🎧 GHOSTING Cloud Studio v1.4.1</h1>
+        <p>สร้างเพลง • สตูดิโอภาพปก • ยิง Prompt เข้า ChatGPT • อัปโหลดรูปปก + Motion เข้า Flow อัตโนมัติ</p>
+      </div>
+      <div class="status-bar">
+        <span id="bridgeBadge" class="badge warn">🟡 ยังไม่พบ Bridge Extension</span>
+        <a id="btnDownloadBridgeTop" class="btn sm warn" href="./downloads/Ghosting_Cloud_Bridge_v1.4_KIWI.zip" download="Ghosting_Cloud_Bridge_v1.4_KIWI.zip">⬇️ โหลด Bridge (Kiwi/Chrome)</a>
+        <span id="userBadge" class="badge">โหมดทดลอง (Local)</span>
+        <button id="authActionBtn" class="btn sm primary" type="button">เข้าสู่ระบบ</button>
+      </div>
+    </header>
+
+    <!-- หน้าล็อกอิน (แสดงเมื่อตั้งค่า Firebase แล้วและยังไม่ล็อกอิน) -->
+    <section id="authView" class="panel auth-card hidden">
+      <h2>เข้าสู่ระบบ GHOSTING Cloud</h2>
+      <p class="hint">ล็อกอินเพื่อซิงก์โปรเจกต์เพลง เนื้อเพลง และ API Key ข้ามคอมและมือถือ</p>
+      <button id="googleLoginBtn" class="btn primary" type="button" style="width:100%;margin-bottom:12px;">เข้าสู่ระบบด้วย Google</button>
+      <hr style="border-color:var(--border);margin:16px 0;">
+      <label><span>อีเมล</span><input id="loginEmail" type="email" placeholder="you@example.com"></label>
+      <label><span>รหัสผ่าน</span><input id="loginPass" type="password" placeholder="••••••••"></label>
+      <div class="actions" style="justify-content:center;">
+        <button id="emailLoginBtn" class="btn" type="button">เข้าสู่ระบบด้วยอีเมล</button>
+        <button id="emailSignupBtn" class="btn" type="button">สมัครสมาชิกใหม่</button>
+      </div>
+      <p id="authMsg" class="hint"></p>
+    </section>
+
+    <!-- พื้นที่ทำงานหลัก -->
+    <div id="appShell">
+      <nav class="nav">
+        <button type="button" data-tab="create" class="active">1. สร้างเพลง</button>
+        <button type="button" data-tab="cover">2. สร้างปก + ยิง Flow</button>
+        <button type="button" data-tab="projects">3. คลังโปรเจกต์</button>
+        <button type="button" data-tab="settings">4. ตั้งค่าคีย์ API</button>
+      </nav>
+
+      <!-- 1. แท็บสร้างเพลง -->
+      <section id="tab-create" class="panel">
+        <h2>🎵 สร้างเพลงใหม่</h2>
+        <div class="actions">
+          <button id="btnClearLyrics" class="btn warn" type="button">ลบเนื้อเพลง</button>
+          <button id="btnClearAllSong" class="btn danger" type="button">ลบทั้งหมด (ชื่อเพลง / แนวเพลง / เนื้อเพลง)</button>
+        </div>
+
+        <div class="row">
+          <label><span>ชื่อเพลง</span><input id="songTitle" type="text" placeholder="ชื่อเพลง / Title"></label>
+          <label><span>ช่องเพลง</span>
+            <select id="songChannel">
+              <option value="">— เลือกช่อง —</option>
+              <option value="Ghosting Music">Ghosting Music Official (ช่องหลัก)</option>
+              <option value="The Ghost Music Studio">The Ghost Music Studio</option>
+              <option value="WATER MUSIC 1987">WATER MUSIC 1987 (ปกสมจริงอัตโนมัติ)</option>
+              <option value="AOMSO MUSIC">AOMSO MUSIC (ปกสมจริงอัตโนมัติ)</option>
+              <option value="พ่อปู่มิวสิค">พ่อปู่มิวสิค</option><option value="Life ทัชครับ">Life ทัชครับ</option>
+            </select>
+          </label>
+        </div>
+
+        <label><span>แนวเพลง (Style)</span><input id="songStyle" type="text" placeholder="เช่น Thai Ska-Reggae 95 BPM..."></label>
+        <label><span>เนื้อเพลง / คำสั่ง (Lyrics)</span><textarea id="songLyrics" rows="8" placeholder="วางเนื้อเพลงที่นี่"></textarea></label>
+
+        <div class="row">
+          <label><span>ค่ายเพลง API</span>
+            <select id="musicProvider">
+              <option value="kie">KIE.AI</option>
+              <option value="comet">CometAPI (Suno)</option>
+              <option value="musicgpt">MusicGPT</option>
+              <option value="sunor">Sunor.cc</option>
+              <option value="crun">Crun.ai</option>
+              <option value="aimusic">AI Music API</option>
+            </select>
+          </label>
+          <label><span>รุ่นโมเดล</span>
+            <select id="songModel">
+              <option value="V6" selected>V6</option>
+              <option value="V6_MINI">V6 MINI</option>
+              <option value="V6_WILD">V6 WILD</option>
+              <option value="V5_5">V5.5</option>
+              <option value="V4_5">V4.5</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="checkbox-row"><input id="songInstrumental" type="checkbox"> <span>เพลงบรรเลง (ไม่มีเสียงร้อง)</span></label>
+
+        <div class="actions">
+          <button id="btnGenerateSong" class="btn primary" type="button">🚀 ส่งสร้างเพลงผ่าน API</button>
+          <button id="btnSaveProject" class="btn success" type="button">💾 บันทึกลงคลังโปรเจกต์</button>
+          <button id="btnSendToCover" class="btn" type="button">ส่งไปหน้าสร้างปก →</button>
+        </div>
+        <div id="musicProgressCard" class="progress-card hidden">
+          <div class="progress-head">
+            <span id="musicProgressTitle" class="progress-title">พร้อมทำงาน</span>
+            <span id="musicProgressPct" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div id="musicProgressFill" class="progress-fill"></div></div>
+          <div class="progress-meta">
+            <span id="musicProgressDetail">กำลังรอคำสั่ง...</span>
+            <span id="musicProgressTimer"></span>
+          </div>
+          <div id="musicTrackList" class="track-list"></div>
+          <details class="raw-details">
+            <summary>ดูข้อมูล JSON ดิบ (สำหรับตรวจบั๊ก)</summary>
+            <pre id="musicRawJson"></pre>
+          </details>
+        </div>
+
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer;font-size:13px;color:var(--muted);">🔎 เช็กสถานะงานเดิมด้วย Task ID (ไม่สร้างเพลงซ้ำ)</summary>
+          <div class="row" style="margin-top:10px;align-items:end;">
+            <label style="margin:0;"><span>Task ID ที่ได้จากค่ายเพลง</span><input id="resumeTaskId" type="text" placeholder="วาง Task ID เช่น bb1fa4d3..."></label>
+            <button id="btnCheckTask" class="btn primary" type="button">เช็กสถานะ / โหลดเพลงเดิม</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. แท็บสร้างปก + ยิง Prompt + อัปโหลดรูปเข้า Flow -->
+      <section id="tab-cover" class="panel hidden">
+        <h2>🎨 สตูดิโอภาพปก &amp; ยิง Prompt / รูปเข้า Flow อัตโนมัติ</h2>
+        <div class="actions">
+          <button id="btnClearCoverTitle" class="btn" type="button">ล้างชื่อเพลง</button>
+          <button id="btnClearCoverLyrics" class="btn warn" type="button">ล้างเนื้อเพลง</button>
+          <button id="btnClearCoverAll" class="btn danger" type="button">ลบข้อความเก่า + รูปทั้งหมด (หน้าสร้างปก)</button>
+        </div>
+
+        <div class="row">
+          <label><span>ช่องเพลง (สลับแนวภาพอัตโนมัติ)</span>
+            <select id="coverChannel">
+              <option value="">— เลือกช่อง —</option>
+              <option value="Ghosting Music">Ghosting Music Official</option>
+              <option value="The Ghost Music Studio">The Ghost Music Studio</option>
+              <option value="WATER MUSIC 1987">WATER MUSIC 1987</option>
+              <option value="AOMSO MUSIC">AOMSO MUSIC</option>
+              <option value="พ่อปู่มิวสิค">พ่อปู่มิวสิค</option><option value="Life ทัชครับ">Life ทัชครับ</option>
+            </select>
+          </label>
+          <label><span>แนวภาพ</span>
+            <select id="artStyle">
+              <option value="Pixar-inspired 3D">การ์ตูน 3 มิติแนวพิกซาร์</option>
+              <option value="Sweet big-eyed 3D cartoon">การ์ตูน 3 มิติตาโตน่ารัก</option>
+              <option value="3D animation">แอนิเมชัน 3 มิติ</option>
+              <option value="Photorealistic">ภาพสมจริง (Photorealistic)</option>
+              <option value="Cinematic">ภาพสไตล์ภาพยนตร์ (Cinematic)</option>
+              <option value="Anime">อนิเมะ</option>
+              <option value="Retro comic">การ์ตูนช่องย้อนยุค</option>
+              <option value="Watercolor">สีน้ำ</option>
+              <option value="Minimalist">เรียบง่าย มินิมอล</option>
+            </select>
+          </label>
+          <label><span>สัดส่วนภาพ</span>
+            <select id="coverRatio">
+              <option value="16:9">16:9 YouTube</option>
+              <option value="9:16">9:16 Shorts</option>
+              <option value="1:1">1:1 จัตุรัส</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="channelLockBanner" class="channel-lock-banner">🎯 ช่องที่ใช้งานตอนนี้: <strong>ยังไม่ได้เลือกช่อง</strong> — เลือกช่องด้านบนเพื่อแยกแบรนด์ ป้ายลิขสิทธิ์ และโลโก้ออกจากช่องอื่นแบบขาดกัน</div>
+
+        <!-- กล่องป้ายคำเตือน & ป้ายลิขสิทธิ์ (เปิดโชว์ตลอด ไม่ซ่อน จะได้ไม่ลืม) -->
+        <div class="sign-panel">
+          <div class="sign-panel-head">
+            <strong>⚠️ ป้ายคำเตือนบนภาพปก (เปิด/ปิดชัดๆ ไม่ซ่อน)</strong>
+            <div class="toggle-pills">
+              <button id="btnWarnOn" class="pill-btn active-on" type="button">✅ ใส่ป้ายคำเตือน</button>
+              <button id="btnWarnOff" class="pill-btn" type="button">🚫 ไม่ใส่ป้ายคำเตือน</button>
+            </div>
+          </div>
+          <input id="artWarningEnabled" type="checkbox" checked hidden>
+          <div id="warningOptionsWrap" class="row">
+            <label style="margin-bottom:6px;"><span>ข้อความป้ายคำเตือน</span>
+              <select id="artWarningPreset">
+                <option value="⚠️ สร้างเพื่อความบันเทิงเท่านั้นนะจ๊ะ">⚠️ สร้างเพื่อความบันเทิงเท่านั้นนะจ๊ะ</option>
+                <option value="⚠️ ผลงานสร้างด้วย AI เพื่อความบันเทิง">⚠️ ผลงานสร้างด้วย AI เพื่อความบันเทิง</option>
+                <option value="custom">กำหนดข้อความเอง...</option>
+              </select>
+            </label>
+            <label id="artWarningCustomWrap" class="hidden" style="margin-bottom:6px;"><span>พิมพ์คำเตือนเอง</span>
+              <input id="artWarningCustom" type="text" placeholder="เช่น ⚠️ ฟังเพื่อความบันเทิงเท่านั้น">
+            </label>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <label style="margin-bottom:0;"><span>©️ ป้ายลิขสิทธิ์บนภาพปก</span>
+              <select id="artCopyrightMode">
+                <option value="auto" selected>ใส่ตามชื่อช่องที่เลือกเท่านั้น</option>
+                <option value="none">ไม่ใส่ป้ายลิขสิทธิ์</option>
+                <option value="custom">กำหนดข้อความลิขสิทธิ์เอง</option>
+              </select>
+            </label>
+            <label id="artCopyrightCustomWrap" class="hidden" style="margin-bottom:0;"><span>ข้อความลิขสิทธิ์เอง</span>
+              <input id="artCopyrightCustom" type="text" placeholder="เช่น © 2026 ชื่อช่องของพี่">
+            </label>
+          </div>
+        </div>
+        <label><span>ชื่อเพลงบนปก</span><input id="artTitle" type="text" placeholder="ชื่อเพลงบนปก"></label>
+        <label><span>เนื้อเพลง / เรื่องราว</span><textarea id="artLyrics" rows="6" placeholder="วางเนื้อเพลงเพื่อให้ AI เข้าใจเรื่องราว"></textarea></label>
+
+        <div class="actions">
+          <button id="btnBuildPrompt" class="btn primary" type="button">สร้าง Prompt ภาพ + Motion</button>
+          <button id="btnSendChatGPT" class="btn success" type="button">✨ ยิง Prompt เข้า ChatGPT (พี่กดส่งเอง)</button>
+          <button id="btnCopyPrompt" class="btn" type="button">📋 คัดลอก Prompt</button>
+        </div>
+
+        <!-- กล่องอัปโหลดรูปปกส่งเข้า Google Flow อัตโนมัติ -->
+        <div class="flow-upload-card">
+          <h3>🎬 ส่งรูปปก + Motion Prompt เข้า Google Flow อัตโนมัติ (ใช้ Bridge ที่แนบมา)</h3>
+          <div class="row">
+            <label><span>1. เลือกรูปปกที่สร้างเสร็จแล้ว (PNG / JPG / WebP)</span>
+              <input id="flowCoverFile" type="file" accept="image/png,image/jpeg,image/webp">
+            </label>
+            <label><span>2. ลิงก์โปรเจกต์ Flow (เว้นว่างเพื่อเปิดหน้าหลัก Flow)</span>
+              <input id="flowProjectUrl" type="url" placeholder="https://labs.google/fx/tools/flow/project/...">
+            </label>
+          </div>
+          <div id="flowCoverPreviewWrap" class="cover-preview-wrap hidden">
+            <img id="flowCoverPreview" alt="ตัวอย่างภาพปกที่จะส่งเข้า Flow">
+            <div>
+              <div id="flowCoverMeta" class="hint" style="margin:0 0 8px;"></div>
+              <button id="btnRemoveCoverImg" class="btn sm danger" type="button">เอารูปออก</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btnSendFlow" class="btn warn" type="button">🎬 ยิงรูปปก + Motion เข้า Google Flow อัตโนมัติ</button>
+          </div>
+          <div class="bridge-download-box">
+            <div class="bridge-download-head">
+              <strong>🧩 ดาวน์โหลด Bridge Extension v1.4 (สำหรับยิง Prompt / รูปเข้า ChatGPT &amp; Flow)</strong>
+              <a class="btn sm primary" href="./downloads/Ghosting_Cloud_Bridge_v1.4_KIWI.zip" download="Ghosting_Cloud_Bridge_v1.4_KIWI.zip">⬇️ ดาวน์โหลด Bridge .ZIP</a>
+            </div>
+            <p class="hint" style="margin:6px 0 0;">• <strong>มือถือ (Kiwi Browser):</strong> กดโหลดไฟล์ .ZIP ด้านบน → เปิดเมนู Extensions → เปิด Developer mode → กด <code>+ (from .zip)</code> เลือกไฟล์ที่โหลดได้เลย<br>• <strong>คอม (Chrome):</strong> แตกไฟล์ .ZIP → เปิด <code>chrome://extensions</code> → เปิด Developer mode → กด Load unpacked เลือกโฟลเดอร์ที่แตกไว้</p>
+          </div>
+        </div>
+
+        <p id="coverStatus" class="hint">เลือกช่อง WATER MUSIC 1987 หรือ AOMSO MUSIC ระบบจะสลับเป็น "ภาพสมจริง" ให้อัตโนมัติ</p>
+
+        <label><span>Image Prompt (พร้อมยิงเข้า ChatGPT)</span><textarea id="imagePromptOut" rows="8" placeholder="กดปุ่มสร้าง Prompt ด้านบน"></textarea></label>
+        <label><span>Google Flow Motion Prompt (8 วินาที)</span><textarea id="motionPromptOut" rows="5" placeholder="Motion Prompt จะปรากฏที่นี่"></textarea></label>
+      </section>
+
+      <!-- 3. คลังโปรเจกต์ -->
+      <section id="tab-projects" class="panel hidden">
+        <h2>📁 คลังโปรเจกต์เพลง (ซิงก์บน Cloud)</h2>
+        <div class="actions">
+          <button id="btnExportProjects" class="btn" type="button">⬇️ สำรอง JSON</button>
+        </div>
+        <div id="projectList"><p class="hint">ยังไม่มีเพลงที่บันทึกไว้</p></div>
+      </section>
+
+      <!-- 4. ตั้งค่า API Key -->
+      <section id="tab-settings" class="panel hidden">
+        <h2>⚙️ ตั้งค่าคีย์ API (เก็บแยกตามบัญชีผู้ใช้)</h2>
+        <p class="hint">API Key จะถูกเก็บในบัญชี Firebase ของพี่อาร์ต และส่งผ่าน Vercel Serverless Proxy เพื่อไม่ให้ติด CORS</p>
+        <label class="checkbox-row"><input id="showKeys" type="checkbox"> แสดงคีย์ API</label>
+        <div class="row">
+          <label><span>KIE.AI API Key</span><input id="key_kie" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง KIE API Key"></label>
+          <label><span>CometAPI Key</span><input id="key_comet" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง CometAPI Key"></label>
+          <label><span>MusicGPT Key</span><input id="key_musicgpt" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง MusicGPT Key"></label>
+          <label><span>Sunor.cc Key</span><input id="key_sunor" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง Sunor Key"></label>
+          <label><span>Crun.ai Key</span><input id="key_crun" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง Crun Key"></label>
+          <label><span>AI Music API Key</span><input id="key_aimusic" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง AI Music API Key"></label>
+        </div>
+        <div class="actions">
+          <button id="btnSaveKeys" class="btn primary" type="button">💾 บันทึกคีย์ทั้งหมด</button>
+          <button id="btnCheckCredit" class="btn" type="button">💳 เช็กเครดิต KIE.AI</button>
+        </div>
+        <div id="settingsStatus" class="status-box hidden"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
