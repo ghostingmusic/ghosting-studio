@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GHOSTING Cloud Studio v1.4.1</title>
+  <title>GHOSTING Cloud Studio v1.4.2</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <h1>🎧 GHOSTING Cloud Studio v1.4.1</h1>
+        <h1>🎧 GHOSTING Cloud Studio v1.4.2</h1>
         <p>สร้างเพลง • สตูดิโอภาพปก • ยิง Prompt เข้า ChatGPT • อัปโหลดรูปปก + Motion เข้า Flow อัตโนมัติ</p>
       </div>
       <div class="status-bar">
@@ -71,7 +71,7 @@
         <label><span>เนื้อเพลง / คำสั่ง (Lyrics)</span><textarea id="songLyrics" rows="8" placeholder="วางเนื้อเพลงที่นี่"></textarea></label>
 
         <div class="row">
-          <label><span>ค่ายเพลง API</span>
+          <label><span class="label-head">ค่ายเพลง API <a id="providerKeyLink" class="key-link" href="https://kie.ai/api-key" target="_blank" rel="noopener">🔑 รับ API Key ↗</a></span>
             <select id="musicProvider">
               <option value="kie">KIE.AI</option>
               <option value="comet">CometAPI (Suno)</option>
@@ -260,19 +260,18 @@
 
       <!-- 4. ตั้งค่า API Key -->
       <section id="tab-settings" class="panel hidden">
-        <h2>⚙️ ตั้งค่าคีย์ API (เก็บแยกตามบัญชีผู้ใช้)</h2>
-        <p class="hint">API Key จะถูกเก็บในบัญชี Firebase ของพี่อาร์ต และส่งผ่าน Vercel Serverless Proxy เพื่อไม่ให้ติด CORS</p>
-        <label class="checkbox-row"><input id="showKeys" type="checkbox"> แสดงคีย์ API</label>
+        <h2>⚙️ ตั้งค่าคีย์ API &amp; เชื่อมต่อค่ายเพลง</h2>
+        <p class="hint">กดปุ่ม <strong>🔑 รับคีย์ ↗</strong> ของแต่ละค่ายเพื่อไปเอา API Key แล้วนำมาวางในช่องได้เลย (แสดงตัวอักษรปกติ ไม่ซ่อนดอกจัน ก๊อปวางง่าย)</p>
         <div class="row">
-          <label><span>KIE.AI API Key</span><input id="key_kie" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง KIE API Key"></label>
-          <label><span>CometAPI Key</span><input id="key_comet" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง CometAPI Key"></label>
-          <label><span>MusicGPT Key</span><input id="key_musicgpt" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง MusicGPT Key"></label>
-          <label><span>Sunor.cc Key</span><input id="key_sunor" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง Sunor Key"></label>
-          <label><span>Crun.ai Key</span><input id="key_crun" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง Crun Key"></label>
-          <label><span>AI Music API Key</span><input id="key_aimusic" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="วาง AI Music API Key"></label>
+          <label><span class="label-head">KIE.AI API Key <a class="key-link" href="https://kie.ai/api-key" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_kie" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง KIE API Key"></label>
+          <label><span class="label-head">CometAPI Key <a class="key-link" href="https://www.cometapi.com/console/token" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_comet" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง CometAPI Key"></label>
+          <label><span class="label-head">MusicGPT Key <a class="key-link" href="https://musicgpt.com/api-dashboard" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_musicgpt" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง MusicGPT Key"></label>
+          <label><span class="label-head">Sunor.cc Key <a class="key-link" href="https://sunor.cc/dashboard" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_sunor" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง Sunor Key"></label>
+          <label><span class="label-head">Crun.ai Key <a class="key-link" href="https://crun.ai/user-api-key" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_crun" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง Crun Key"></label>
+          <label><span class="label-head">AI Music API Key <a class="key-link" href="https://aimusicapi.ai/dashboard" target="_blank" rel="noopener">🔑 รับคีย์ ↗</a></span><input id="key_aimusic" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="วาง AI Music API Key"></label>
         </div>
         <div class="actions">
-          <button id="btnSaveKeys" class="btn primary" type="button">💾 บันทึกคีย์ทั้งหมด</button>
+          <button id="btnSaveKeys" class="btn primary" type="button">🔌 บันทึก &amp; เชื่อมต่อ (Connect)</button>
           <button id="btnCheckCredit" class="btn" type="button">💳 เช็กเครดิต KIE.AI</button>
         </div>
         <div id="settingsStatus" class="status-box hidden"></div>

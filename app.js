@@ -769,13 +769,31 @@ $('btnSaveProject').addEventListener('click', async () => {
 });
 
 $('btnSaveKeys').addEventListener('click', async () => {
-  ['kie', 'comet', 'musicgpt', 'sunor', 'crun', 'aimusic'].forEach((p) => {
-    state.keys[p] = $('key_' + p).value.trim();
+  const providers = ['kie', 'comet', 'musicgpt', 'sunor', 'crun', 'aimusic'];
+  providers.forEach((p) => {
+    if ($('key_' + p)) state.keys[p] = $('key_' + p).value.trim();
   });
   await saveState();
   const box = $('settingsStatus');
   box.classList.remove('hidden');
-  box.textContent = '✅ บันทึก API Key เรียบร้อยแล้ว';
+  const activeCount = providers.filter((p) => state.keys[p]).length;
+  if (!activeCount) {
+    box.textContent = '⚠️ ยังไม่ได้วาง API Key ช่องไหนเลยค่ะ — กดปุ่ม "🔑 รับคีย์ ↗" เพื่อไปเอาคีย์มาวางก่อน';
+    return;
+  }
+  box.textContent = `✅ บันทึกคีย์แล้ว (${activeCount} ค่าย)${state.keys.kie ? ' • กำลังเชื่อมต่อเช็กเครดิต KIE.AI...' : ' พร้อมใช้งานแล้ว!'}`;
+  if (state.keys.kie) {
+    try {
+      const r = await callMusicApi('credit', 'kie');
+      if (r.ok && Number.isFinite(r.balance)) {
+        box.textContent = `✅ เชื่อมต่อสำเร็จ! บันทึกคีย์ครบ ${activeCount} ค่าย · เครดิต KIE.AI คงเหลือ ${r.balance.toLocaleString('th-TH')} เครดิต`;
+      } else {
+        box.textContent = `✅ บันทึกคีย์แล้ว (${activeCount} ค่าย) แต่เช็ก KIE.AI ไม่ผ่าน: ${r.error || 'ตรวจคีย์อีกครั้ง'}`;
+      }
+    } catch (e) {
+      box.textContent = `✅ บันทึกคีย์แล้ว (${activeCount} ค่าย) แต่เชื่อมต่อ KIE.AI ไม่ได้: ${e.message}`;
+    }
+  }
 });
 
 $('btnExportProjects').addEventListener('click', () => {
@@ -837,8 +855,12 @@ async function initFirebase() {
 initFirebase();
 
 const providerModels={kie:['V6','V6_MINI','V6_WILD','V5_5','V4_5'],comet:['chirp-hawk','chirp-crow','chirp-bluejay','chirp-auk','chirp-v4'],aimusic:['chirp-v6','chirp-v6-mini','chirp-v6-wild'],musicgpt:['v6','v6-pro','v7','v7-pro'],sunor:['v6'],crun:['v6','v6_mini','v6_wild']};
-$('musicProvider').addEventListener('change',()=>{stopPolling();$('resumeTaskId').value='';$('songModel').replaceChildren(...providerModels[$('musicProvider').value].map(model=>new Option(model,model)));});
-
-$('showKeys').addEventListener('change', e=>{
-  document.querySelectorAll('input[id^="key_"]').forEach(field=>{field.type=e.target.checked?'text':'password';});
-});
+const providerKeyUrls={kie:'https://kie.ai/api-key',comet:'https://www.cometapi.com/console/token',musicgpt:'https://musicgpt.com/api-dashboard',sunor:'https://sunor.cc/dashboard',crun:'https://crun.ai/user-api-key',aimusic:'https://aimusicapi.ai/dashboard'};
+function syncProviderKeyLink(){
+  const link=$('providerKeyLink');
+  if(!link) return;
+  const p=$('musicProvider').value;
+  link.href=providerKeyUrls[p]||providerKeyUrls.kie;
+}
+$('musicProvider').addEventListener('change',()=>{stopPolling();$('resumeTaskId').value='';$('songModel').replaceChildren(...providerModels[$('musicProvider').value].map(model=>new Option(model,model)));syncProviderKeyLink();});
+syncProviderKeyLink();
