@@ -1,7 +1,0 @@
-{
-  "name": "ghosting-cloud-studio",
-  "version": "1.4.1",
-  "private": true,
-  "type": "module",
-  "description": "GHOSTING Cloud Music & Cover Studio (Vercel + Firebase Spark)"
-}
