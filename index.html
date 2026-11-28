@@ -1,1738 +1,601 @@
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GHOSTING Music Studio v4.4 Cloud — All Providers + Auto WAV + Merge + Shorts</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Kanit:wght@500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
-  <style>
-    body { background: #090f1d; color: #e2e8f0; font-family: 'Kanit', 'Segoe UI', Tahoma, sans-serif; }
-    .card { background: #111a2e; border: 1px solid #1e2d4a; border-radius: 14px; }
-    .subcard { background: #0c1425; border: 1px solid #1e293b; border-radius: 12px; }
-    .input-dark { background: #0a1020; border: 1px solid #334155; color: #f8fafc; border-radius: 10px; padding: 9px 12px; width: 100%; }
-    .input-dark:focus { outline: none; border-color: #22d3ee; }
-    .tab-btn { transition: all 0.2s; border: 1px solid #1e293b; }
-    .tab-btn.active { background: linear-gradient(90deg, #06b6d4, #0284c7); color: #04101c; font-weight: 800; border-color: #22d3ee; box-shadow: 0 0 18px rgba(6,182,212,0.35); }
-    .btn-cyan { background: linear-gradient(90deg, #06b6d4, #0284c7); color: #fff; font-weight: 600; }
-    .btn-cyan:hover { filter: brightness(1.1); }
-    .btn-green { background: linear-gradient(90deg, #10b981, #059669); color: #fff; font-weight: 600; }
-    .btn-green:hover { filter: brightness(1.1); }
-    .btn-purple { background: linear-gradient(90deg, #8b5cf6, #6366f1); color: #fff; font-weight: 600; }
-    .btn-purple:hover { filter: brightness(1.1); }
-    .btn-amber { background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff; font-weight: 600; }
-    .btn-amber:hover { filter: brightness(1.1); }
-    .btn-red { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; font-weight: 600; }
-    .btn-red:hover { filter: brightness(1.1); }
-    .btn-dark { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
-    .btn-dark:hover { background: #334155; }
-    canvas.waveform { width: 100%; height: 115px; background: #070c17; border: 1px solid #1e293b; border-radius: 10px; cursor: crosshair; }
-    .badge-pill { font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-  </style>
+  <title>GHOSTING Cloud Studio v1.5 — สร้างเพลง WAV + ปก + Flow + รวมไฟล์ MV + Shorts</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="min-h-screen pb-16">
-
-  <!-- ==================== HEADER ==================== -->
-  <header class="max-w-6xl mx-auto px-4 pt-5 space-y-4">
-    <div class="card p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-            🎧 GHOSTING Music Studio <span class="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">v4.4 Cloud</span>
-          </h1>
-          <p class="text-xs text-slate-400 mt-1">ครบทุกค่าย API (KIE / CometAPI / AI Music / MusicGPT / Sunor / Crun / Stability / Suno) • WAV Default • สร้างปก+Flow • รวมไฟล์ MV • ตัดช็อต 9:16</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="badge-pill bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Bridge Ready
-          </span>
-          <span class="badge-pill bg-cyan-500/15 text-cyan-300 border border-cyan-500/40">
-            Default: WAV
-          </span>
-        </div>
+<body>
+  <div class="container">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>🎧 GHOSTING Cloud Studio <span class="badge ok">v1.5</span></h1>
+        <p>สร้างเพลง (WAV Default) • สตูดิโอปก + ChatGPT / Flow • รวมไฟล์ MV • ตัดช็อต 9:16 • คลังโปรเจกต์</p>
       </div>
-
-      <!-- 6 Navigation Tabs -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
-        <button id="tab-1" onclick="goTab(1)" class="tab-btn active py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">1. สร้างเพลง</button>
-        <button id="tab-2" onclick="goTab(2)" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">2. สร้างปก + ยิง Flow</button>
-        <button id="tab-3" onclick="goTab(3)" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">3. รวมไฟล์ MV</button>
-        <button id="tab-4" onclick="goTab(4)" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">4. ตัดช็อต 9:16</button>
-        <button id="tab-5" onclick="goTab(5)" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">5. คลังโปรเจกต์ (<span id="vaultCount">0</span>)</button>
-        <button id="tab-6" onclick="goTab(6)" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm bg-slate-900 text-slate-300">6. ตั้งค่าคีย์ API</button>
+      <div class="status-bar">
+        <span id="bridgeBadge" class="badge warn">🟡 ยังไม่พบ Bridge Extension</span>
+        <a id="btnDownloadBridgeTop" href="downloads/Ghosting_Cloud_Bridge_v1.4_KIWI.zip" download class="btn sm warn">⬇️ โหลด Bridge</a>
+        <span id="userBadge" class="badge">กำลังโหลด...</span>
+        <button id="authActionBtn" type="button" class="btn sm">เข้าสู่ระบบ</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+    <!-- Firebase Auth View (shown only when Firebase is configured and logged out) -->
+    <section id="authView" class="panel auth-card hidden">
+      <h2>🔐 เข้าสู่ระบบ GHOSTING Cloud</h2>
+      <p class="hint">ล็อกอินเพื่อซิงก์คีย์ API และคลังโปรเจกต์เพลงข้ามมือถือและคอม</p>
+      <div class="actions" style="justify-content:center;">
+        <button id="googleLoginBtn" type="button" class="btn primary">เข้าสู่ระบบด้วย Google</button>
+      </div>
+      <label><span>อีเมล</span><input id="loginEmail" type="email" placeholder="email@example.com" /></label>
+      <label><span>รหัสผ่าน</span><input id="loginPass" type="password" placeholder="••••••••" /></label>
+      <div class="actions" style="justify-content:center;">
+        <button id="emailLoginBtn" type="button" class="btn">เข้าสู่ระบบ</button>
+        <button id="emailSignupBtn" type="button" class="btn sm">สมัครสมาชิก</button>
+      </div>
+      <p id="authMsg" class="hint"></p>
+    </section>
 
-    <!-- ==================== TAB 1: CREATE MUSIC (ALL 8 PROVIDERS + WAV DEFAULT) ==================== -->
-    <section id="panel-1" class="space-y-5">
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-cyan-300">🎵 1. สร้างเพลง (ครบทุกค่าย API เหมือน v4.3.1)</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="checkProviderCredits()" class="btn-dark px-3 py-1.5 rounded-lg text-xs">💰 เช็กเครดิตค่ายนี้</button>
-            <button onclick="clearSongForm()" class="btn-red px-3 py-1.5 rounded-lg text-xs">🗑️ ล้างหน้าสร้างเพลง</button>
+    <!-- Main App Shell -->
+    <div id="appShell">
+      <nav class="nav">
+        <button type="button" data-tab="create" class="active">1. สร้างเพลง</button>
+        <button type="button" data-tab="cover">2. สร้างปก + Flow</button>
+        <button type="button" data-tab="merge">3. รวมไฟล์ MV</button>
+        <button type="button" data-tab="shorts">4. ตัดช็อต 9:16</button>
+        <button type="button" data-tab="projects">5. คลังโปรเจกต์</button>
+        <button type="button" data-tab="settings">6. ตั้งค่าคีย์ API</button>
+      </nav>
+
+      <!-- ==================== TAB 1: CREATE MUSIC ==================== -->
+      <section id="tab-create" class="panel">
+        <div class="sign-panel-head">
+          <h2>🎵 1. สร้างเพลงผ่าน API (ครบทุกค่าย • WAV Default)</h2>
+          <div class="actions" style="margin:0;">
+            <button id="btnClearLyrics" type="button" class="btn sm">ล้างเนื้อเพลง</button>
+            <button id="btnClearAllSong" type="button" class="btn sm danger">ล้างหน้าสร้างเพลง</button>
           </div>
         </div>
 
-        <!-- Provider / Format (WAV Default) / Model / Channel -->
-        <div class="grid md:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ค่าย API สร้างเพลง</label>
-            <select id="musicProvider" onchange="onProviderChange()" class="input-dark text-sm font-semibold text-cyan-200">
-              <option value="kie" selected>KIE.AI</option>
-              <option value="comet">CometAPI (Suno • WAV)</option>
+        <div class="row">
+          <label>
+            <span class="label-head">
+              ค่าย API สร้างเพลง
+              <a id="providerKeyLink" href="https://kie.ai/api-key" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <select id="musicProvider">
+              <option value="kie" selected>KIE.AI (Suno + WAV อัตโนมัติ)</option>
+              <option value="comet">CometAPI (Suno)</option>
               <option value="aimusic">AI Music API (aimusicapi.ai)</option>
               <option value="musicgpt">MusicGPT</option>
               <option value="sunor">Sunor.cc</option>
               <option value="crun">Crun.ai</option>
-              <option value="stability">Stability AI — Stable Audio 3</option>
-              <option value="suno">Suno (ดาวน์โหลดผ่านเว็บที่ล็อกอิน)</option>
             </select>
-          </div>
+          </label>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">รูปแบบไฟล์หลัก (Default: WAV)</label>
-            <select id="audioFormatSelect" class="input-dark text-sm font-bold text-emerald-300 border-emerald-500/60">
-              <option value="wav" selected>WAV — เตรียมไฟล์และดาวน์โหลดอัตโนมัติ</option>
-              <option value="mp3">MP3 (ไฟล์เล็ก / โหลดไว)</option>
+          <label>
+            <span>รูปแบบไฟล์หลัก (Default: WAV)</span>
+            <select id="songFormat">
+              <option value="wav" selected>WAV — แปลงและดาวน์โหลดอัตโนมัติ (ค่าเริ่มต้น)</option>
+              <option value="mp3">MP3 — ดาวน์โหลดไว ไฟล์เล็ก</option>
             </select>
-          </div>
+          </label>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">โมเดล (เปลี่ยนตามค่ายอัตโนมัติ)</label>
-            <select id="modelSelect" class="input-dark text-sm"></select>
-          </div>
+          <label>
+            <span>โมเดล (เปลี่ยนตามค่าย)</span>
+            <select id="songModel">
+              <option value="V6" selected>V6</option>
+              <option value="V6_MINI">V6_MINI</option>
+              <option value="V6_WILD">V6_WILD</option>
+              <option value="V5_5">V5_5</option>
+              <option value="V4_5">V4_5</option>
+            </select>
+          </label>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ช่องเพลง</label>
-            <select id="channelName" onchange="syncChannelToCover()" class="input-dark text-sm">
+          <label>
+            <span>ช่องเพลง</span>
+            <select id="songChannel">
               <option value="">— เลือกช่อง —</option>
-              <option value="Ghosting Music">ช่อง Ghosting Music Official (ช่องหลัก)</option>
+              <option value="Ghosting Music">Ghosting Music (ช่องหลัก)</option>
               <option value="The Ghost Music Studio">The Ghost Music Studio</option>
               <option value="WATER MUSIC 1987">WATER MUSIC 1987</option>
               <option value="AOMSO MUSIC">AOMSO MUSIC</option>
               <option value="Life ทัชครับ">Life ทัชครับ</option>
+              <option value="พ่อปู่มิวสิค">พ่อปู่มิวสิค</option>
             </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>
+            <span>ชื่อเพลง (Title)</span>
+            <input id="songTitle" type="text" placeholder="เช่น ปากบอกไม่เสือก - Ghosting Music" />
+          </label>
+          <label>
+            <span>สไตล์เพลง (Style Prompt)</span>
+            <input id="songStyle" type="text" placeholder="เช่น MAX FULL POWER, analog tape, roots reggae 95 BPM..." />
+          </label>
+        </div>
+
+        <label>
+          <span>เนื้อเพลง (Lyrics — ใส่ [Chorus] หรือ [Hook] เพื่อให้หน้า 4 หาท่อนฮุกอัตโนมัติได้แม่นยำ)</span>
+          <textarea id="songLyrics" rows="7" placeholder="[Intro]&#10;...&#10;[Verse 1]&#10;...&#10;[Chorus]&#10;..."></textarea>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="songInstrumental" type="checkbox" />
+          <span>เพลงบรรเลง (Instrumental — ไม่มีเสียงร้อง)</span>
+        </label>
+
+        <div class="actions">
+          <button id="btnGenerateSong" type="button" class="btn primary">🚀 สร้างเพลงผ่าน API</button>
+          <button id="btnSaveProject" type="button" class="btn success">💾 บันทึกลงคลังโปรเจกต์</button>
+          <button id="btnSendToCover" type="button" class="btn warn">🎨 ส่งชื่อเพลง + เนื้อเพลงไปสร้างปก →</button>
+        </div>
+
+        <!-- Resume Task ID -->
+        <div class="sub-box">
+          <div class="row" style="align-items:end;">
+            <label style="margin-bottom:0;">
+              <span>ดึงงานเดิมด้วย Task ID (กันหักเครดิตซ้ำ)</span>
+              <input id="resumeTaskId" type="text" placeholder="วาง Task ID ที่เคยส่งไว้..." />
+            </label>
+            <div>
+              <button id="btnCheckTask" type="button" class="btn">🔎 เช็กสถานะ / โหลดเพลงเดิม</button>
+            </div>
           </div>
         </div>
 
-        <div id="providerInfoBanner" class="text-xs px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300"></div>
-
-        <!-- Title & Style -->
-        <div class="grid md:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ชื่อเพลง (Title)</label>
-            <input id="songTitle" type="text" placeholder="เช่น ปากบอกไม่เสือก - Ghosting Music" class="input-dark text-sm" oninput="syncPipelineBadges()" />
+        <!-- Live Music Progress Card -->
+        <div id="musicProgressCard" class="progress-card hidden">
+          <div class="progress-head">
+            <span id="musicProgressTitle" class="progress-title">กำลังทำงาน...</span>
+            <span id="musicProgressPct" class="progress-pct">0%</span>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">สไตล์เพลง (Style Prompt)</label>
-            <input id="songStyle" type="text" placeholder="เช่น MAX FULL POWER, analog tape, roots reggae 95 BPM..." class="input-dark text-sm" />
+          <div class="progress-track">
+            <div id="musicProgressFill" class="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="musicProgressDetail"></span>
+            <span id="musicProgressTimer"></span>
+          </div>
+          <div id="musicTrackList" class="track-list"></div>
+          <details class="raw-details">
+            <summary>ดูข้อมูล JSON ดิบจาก API</summary>
+            <pre id="musicRawJson"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: COVER + CHATGPT + FLOW ==================== -->
+      <section id="tab-cover" class="panel hidden">
+        <div class="sign-panel-head">
+          <h2>🎨 2. สตูดิโอสร้างภาพปก + ยิง ChatGPT / Google Flow</h2>
+          <div class="actions" style="margin:0;">
+            <button id="btnClearCoverTitle" type="button" class="btn sm">ล้างชื่อเพลง</button>
+            <button id="btnClearCoverLyrics" type="button" class="btn sm">ล้างเนื้อเพลง</button>
+            <button id="btnClearCoverAll" type="button" class="btn sm danger">🗑️ ล้างหน้าสร้างปกทั้งหมด</button>
           </div>
         </div>
 
-        <!-- Lyrics -->
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">เนื้อเพลง (Lyrics — ใส่ [Chorus] หรือ [Hook] เพื่อใช้คำนวณจุดตัดท่อนฮุกอัตโนมัติในหน้า 4)</label>
-          <textarea id="songLyrics" rows="6" placeholder="[Intro]&#10;...&#10;[Verse 1]&#10;...&#10;[Chorus]&#10;..." class="input-dark text-sm font-mono"></textarea>
+        <div id="channelLockBanner" class="channel-lock-banner">
+          🎯 ช่องที่ใช้งานตอนนี้: <strong>ยังไม่ได้เลือกช่อง</strong> — เลือกช่องด้านบนเพื่อแยกแบรนด์ โลโก้ และป้ายลิขสิทธิ์ให้ขาดจากช่องอื่น
         </div>
 
-        <!-- Advanced Params (collapsible) -->
-        <details class="subcard p-3">
-          <summary class="text-xs font-bold text-slate-300 cursor-pointer">⚙️ ตัวเลือกขั้นสูง (เสียงร้อง / Variety / Negative Tags / ดึง Task เดิม)</summary>
-          <div class="grid md:grid-cols-4 gap-3 pt-3">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">เพศเสียงร้อง</label>
-              <select id="vocalGender" class="input-dark text-xs">
-                <option value="">ไม่กำหนด</option>
-                <option value="m">ชาย (m)</option>
-                <option value="f">หญิง (f)</option>
-              </select>
+        <div class="row">
+          <label>
+            <span>ช่องเพลง (แยกแบรนด์ &amp; โลโก้)</span>
+            <select id="coverChannel">
+              <option value="">— เลือกช่อง —</option>
+              <option value="Ghosting Music">Ghosting Music (ช่องหลัก)</option>
+              <option value="The Ghost Music Studio">The Ghost Music Studio</option>
+              <option value="WATER MUSIC 1987">WATER MUSIC 1987</option>
+              <option value="AOMSO MUSIC">AOMSO MUSIC</option>
+              <option value="Life ทัชครับ">Life ทัชครับ</option>
+              <option value="พ่อปู่มิวสิค">พ่อปู่มิวสิค</option>
+            </select>
+          </label>
+
+          <label>
+            <span>แนวภาพ (9 สไตล์ครบ)</span>
+            <select id="artStyle">
+              <option value="Pixar-inspired 3D">การ์ตูน 3 มิติแนว Pixar</option>
+              <option value="Sweet big-eyed 3D cartoon">การ์ตูน 3 มิติตาโตน่ารัก</option>
+              <option value="3D animation">แอนิเมชัน 3 มิติ</option>
+              <option value="Photorealistic">ภาพสมจริง (Photorealistic)</option>
+              <option value="Cinematic">ภาพสไตล์ภาพยนตร์ (Cinematic)</option>
+              <option value="Anime">อนิเมะ (Anime)</option>
+              <option value="Retro comic">การ์ตูนคอมิกย้อนยุค (Retro comic)</option>
+              <option value="Watercolor">สีน้ำ (Watercolor)</option>
+              <option value="Minimalist">เรียบง่าย มินิมอล (Minimalist)</option>
+            </select>
+          </label>
+
+          <label>
+            <span>สัดส่วนภาพ</span>
+            <select id="coverRatio">
+              <option value="16:9">16:9 YouTube</option>
+              <option value="9:16">9:16 Shorts / TikTok</option>
+              <option value="1:1">1:1 จัตุรัส</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          <span>ชื่อเพลงบนภาพปก</span>
+          <input id="artTitle" type="text" placeholder="ใส่ชื่อเพลง..." />
+        </label>
+        <label>
+          <span>เนื้อเพลง / เรื่องราวสำหรับสร้างฉากปก</span>
+          <textarea id="artLyrics" rows="4" placeholder="วางเนื้อเพลงหรือเรื่องราว..."></textarea>
+        </label>
+
+        <!-- Warning & Copyright Sign Controls -->
+        <div class="sign-panel">
+          <div class="sign-panel-head">
+            <strong>⚠️ ป้ายคำเตือน &amp; ลิขสิทธิ์บนภาพปก</strong>
+            <div class="toggle-pills">
+              <input id="artWarningEnabled" type="checkbox" checked class="hidden" />
+              <button id="btnWarnOn" type="button" class="pill-btn active-on">เปิดป้ายเตือน</button>
+              <button id="btnWarnOff" type="button" class="pill-btn">ปิดป้ายเตือน</button>
             </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Variety</label>
-              <select id="variety" class="input-dark text-xs">
-                <option value="">ค่าเริ่มต้น</option>
-                <option value="0">0 - Off</option>
-                <option value="1">1 - Normal</option>
-                <option value="2">2 - High</option>
-                <option value="3">3 - Extra</option>
-                <option value="4">4 - Max</option>
-              </select>
+          </div>
+
+          <div class="row">
+            <div id="warningOptionsWrap">
+              <label>
+                <span>ข้อความป้ายคำเตือน</span>
+                <select id="artWarningPreset">
+                  <option value="⚠️ สร้างเพื่อความบันเทิงเท่านั้นนะจ๊ะ">⚠️ สร้างเพื่อความบันเทิงเท่านั้นนะจ๊ะ</option>
+                  <option value="⚠️ ผลงานสร้างด้วย AI เพื่อความบันเทิงเท่านั้น">⚠️ ผลงานสร้างด้วย AI เพื่อความบันเทิงเท่านั้น</option>
+                  <option value="custom">กำหนดข้อความเอง...</option>
+                </select>
+              </label>
+              <div id="artWarningCustomWrap" class="hidden">
+                <input id="artWarningCustom" type="text" placeholder="พิมพ์ข้อความเตือนเอง..." />
+              </div>
             </div>
+
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Negative Tags (สิ่งที่ไม่เอา)</label>
-              <input id="negativeTags" type="text" placeholder="เช่น clean pop, edm" class="input-dark text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">ดึงงานเดิมด้วย Task ID (กันหักเครดิตซ้ำ)</label>
-              <div class="flex gap-1.5">
-                <input id="manualTaskId" type="text" placeholder="วาง Task ID..." class="input-dark text-xs" />
-                <button onclick="fetchExistingTask()" class="btn-amber px-2.5 py-1 rounded-lg text-xs whitespace-nowrap">ดึงงาน</button>
+              <label>
+                <span>ป้ายลิขสิทธิ์มุมขวาล่าง</span>
+                <select id="artCopyrightMode">
+                  <option value="auto">อัตโนมัติตามช่อง</option>
+                  <option value="none">ไม่แสดงลิขสิทธิ์</option>
+                  <option value="custom">กำหนดเอง...</option>
+                </select>
+              </label>
+              <div id="artCopyrightCustomWrap" class="hidden">
+                <input id="artCopyrightCustom" type="text" placeholder="เช่น © 2026 GHOSTING MUSIC" />
               </div>
             </div>
           </div>
-        </details>
+        </div>
 
-        <!-- Action Row -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
-            <input id="instrumentalOnly" type="checkbox" class="w-4 h-4 accent-cyan-500 rounded" />
-            เพลงบรรเลง (ไม่มีเสียงร้อง)
+        <div class="actions">
+          <button id="btnBuildPrompt" type="button" class="btn primary">✨ สร้าง Image + Motion Prompt</button>
+          <button id="btnCopyPrompt" type="button" class="btn">📋 คัดลอก Image Prompt</button>
+          <button id="btnSendChatGPT" type="button" class="btn success">🤖 ยิง Prompt เข้า ChatGPT</button>
+        </div>
+
+        <div class="row">
+          <label>
+            <span>Image Prompt (สำหรับ ChatGPT / สร้างภาพปก)</span>
+            <textarea id="imagePromptOut" rows="6" placeholder="กดปุ่ม สร้าง Image + Motion Prompt..."></textarea>
           </label>
+          <label>
+            <span>Motion Prompt (สำหรับ Google Flow 8 วินาที)</span>
+            <textarea id="motionPromptOut" rows="6" placeholder="Motion Prompt จะสร้างอัตโนมัติพร้อมกัน..."></textarea>
+          </label>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="btn-dark px-3.5 py-2 rounded-xl text-xs cursor-pointer">
-              📂 อัปโหลดไฟล์เพลง WAV/MP3
-              <input type="file" accept="audio/*" class="hidden" onchange="handleManualSongUpload(event)" />
+        <!-- Flow Image Upload + Bridge Send -->
+        <div class="flow-upload-card">
+          <h3>🎬 ส่งรูปปก + Motion Prompt เข้า Google Flow ผ่าน Bridge</h3>
+          <div class="row">
+            <label>
+              <span>เลือกรูปปก (PNG / JPG / WebP)</span>
+              <input id="flowCoverFile" type="file" accept="image/png,image/jpeg,image/webp" />
             </label>
-            <button onclick="generateSong()" class="btn-cyan px-4 py-2 rounded-xl text-sm">🚀 ส่งสร้างเพลงผ่าน API</button>
-            <button onclick="saveCurrentProject()" class="btn-green px-4 py-2 rounded-xl text-sm">💾 บันทึกลงคลัง</button>
-            <button onclick="goTab(2)" class="btn-dark px-4 py-2 rounded-xl text-sm border-cyan-500/50 text-cyan-300">ส่งไปหน้าสร้างปก →</button>
+            <label>
+              <span>ลิงก์โปรเจกต์ Google Flow (ถ้ามี — เว้นว่างได้)</span>
+              <input id="flowProjectUrl" type="url" placeholder="https://labs.google/fx/tools/flow/..." />
+            </label>
           </div>
-        </div>
-      </div>
-
-      <!-- Progress & Tracks -->
-      <div id="genStatusBox" class="card p-5 hidden space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <span id="genStatusText" class="text-sm font-semibold text-emerald-400">⏳ กำลังทำงาน...</span>
-          <span id="genPercent" class="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300">0%</span>
-        </div>
-        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-          <div id="genProgressBar" class="bg-gradient-to-r from-cyan-400 to-emerald-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div id="tracksContainer" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: COVER STUDIO + FLOW ==================== -->
-    <section id="panel-2" class="hidden space-y-5">
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-cyan-300">🎨 2. สตูดิโอภาพปก &amp; ยิง Prompt / รูปเข้า Flow อัตโนมัติ</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="tab2SongBadge" class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">ยังไม่ได้เลือกไฟล์เพลง</span>
-            <button onclick="clearCoverAll()" class="btn-red px-3 py-1.5 rounded-lg text-xs">🗑️ ลบข้อความเก่า + รูปทั้งหมด (หน้าสร้างปก)</button>
-          </div>
-        </div>
-
-        <!-- Cover Options (Exact match to v4.3.1 studio.html) -->
-        <div class="grid md:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ช่องเพลง (สลับแบรนด์/โลโก้อัตโนมัติ)</label>
-            <select id="coverChannel" onchange="onCoverChannelChange()" class="input-dark text-sm">
-              <option value="">— เลือกช่อง —</option>
-              <option value="Ghosting Music">ช่อง Ghosting Music Official (ช่องหลัก)</option>
-              <option value="The Ghost Music Studio">The Ghost Music Studio</option>
-              <option value="WATER MUSIC 1987">WATER MUSIC 1987</option>
-              <option value="AOMSO MUSIC">AOMSO MUSIC</option>
-              <option value="Life ทัชครับ">Life ทัชครับ</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">แนวภาพ (9 แนวครบ)</label>
-            <select id="artStyle" class="input-dark text-sm">
-              <option value="Pixar-inspired 3D">การ์ตูน 3 มิติแนวพิกซาร์</option>
-              <option value="Sweet big-eyed 3D cartoon">การ์ตูน 3 มิติตาโตน่ารัก</option>
-              <option value="3D animation">แอนิเมชัน 3 มิติ</option>
-              <option value="Photorealistic">ภาพสมจริง</option>
-              <option value="Cinematic">ภาพสไตล์ภาพยนตร์</option>
-              <option value="Anime">อนิเมะ</option>
-              <option value="Retro comic">การ์ตูนช่องย้อนยุค</option>
-              <option value="Watercolor">สีน้ำ</option>
-              <option value="Minimalist">เรียบง่าย มินิมอล</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">สัดส่วนภาพ</label>
-            <select id="coverRatio" class="input-dark text-sm">
-              <option value="16:9">16:9 YouTube</option>
-              <option value="9:16">9:16 Shorts</option>
-              <option value="1:1">1:1 จัตุรัส</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid md:grid-cols-4 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ป้ายคำเตือนบนภาพปก</label>
-            <select id="artWarning" class="input-dark text-xs">
-              <option value="entertainment">⚠️ สร้างเพื่อความบันเทิงเท่านั้นนะจ๊ะ</option>
-              <option value="none">ไม่แสดงคำเตือน</option>
-              <option value="ai">⚠️ ผลงานสร้างด้วย AI</option>
-              <option value="custom">กำหนดเอง</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ลิขสิทธิ์</label>
-            <select id="artCopyright" class="input-dark text-xs">
-              <option value="auto">ตามช่อง</option>
-              <option value="none">ไม่แสดง</option>
-              <option value="custom">กำหนดเอง</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ฟอนต์ / ตำแหน่ง</label>
-            <div class="flex gap-1.5">
-              <select id="artFont" class="input-dark text-xs">
-                <option value="Tahoma">Tahoma ไทย</option>
-                <option value="Impact">Impact</option>
-                <option value="Arial">Arial</option>
-                <option value="Georgia">Georgia</option>
-              </select>
-              <select id="artPosition" class="input-dark text-xs">
-                <option value="center">กลาง</option>
-                <option value="left">ซ้าย</option>
-                <option value="right">ขวา</option>
-              </select>
+          <div id="flowCoverPreviewWrap" class="cover-preview-wrap hidden">
+            <img id="flowCoverPreview" alt="Cover preview" />
+            <div>
+              <div id="flowCoverMeta" class="hint" style="margin:0 0 8px;"></div>
+              <button id="btnRemoveCoverImg" type="button" class="btn sm danger">ลบรูปออก</button>
             </div>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">โมเดล Google Flow</label>
-            <select id="flowVideoModel" class="input-dark text-xs">
-              <option value="Veo 3.1 Fast">Veo 3.1 Fast</option>
-              <option value="Veo 3.1 Quality">Veo 3.1 Quality</option>
-              <option value="Omni 1.1 Flash">Omni 1.1 Flash</option>
-            </select>
+          <div class="actions">
+            <button id="btnSendFlow" type="button" class="btn warn">⚡ เปิด Google Flow + ยัดรูปและ Motion Prompt</button>
           </div>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="space-y-3">
+        <div id="coverStatus" class="status-box">พร้อมสร้าง Prompt และส่งเข้า ChatGPT / Google Flow</div>
+
+        <div class="bridge-download-box">
+          <div class="bridge-download-head">
+            <strong>🔌 ปลั๊กอิน Ghosting Cloud Bridge (ใช้ยิงรูป+Prompt อัตโนมัติบน Chrome / Kiwi Browser)</strong>
+            <a href="downloads/Ghosting_Cloud_Bridge_v1.4_KIWI.zip" download class="btn sm primary">⬇️ ดาวน์โหลด Bridge v1.4</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: MV MERGE ==================== -->
+      <section id="tab-merge" class="panel hidden">
+        <h2>🎬 3. รวมไฟล์ MV (ตัดเสียงคลิปต้นฉบับ 100% + เมนู Fade In / Fade Out)</h2>
+        <p class="hint">ประมวลผลในเครื่อง 100% ไม่ต้องอัปโหลดขึ้นเซิร์ฟเวอร์ — ตัดเสียงคลิป Flow ทิ้งแล้วใส่เพลง WAV พร้อม Fade ภาพและเสียง</p>
+
+        <div class="row">
+          <div class="sub-box">
+            <label style="margin-bottom:6px;"><span>1. ไฟล์เพลงหลัก (WAV / MP3)</span></label>
+            <input id="mergeAudioFile" type="file" accept="audio/*" />
+            <div id="mergeAudioStatus" class="hint" style="margin-top:8px;">ยังไม่มีไฟล์เพลง (เลือกไฟล์ตรงนี้ หรือกดส่งมาจากแท็บ 1)</div>
+          </div>
+          <div class="sub-box">
+            <label style="margin-bottom:6px;"><span>2. คลิปวิดีโอจาก Google Flow (.mp4 / .webm)</span></label>
+            <input id="mergeVideoFile" type="file" accept="video/*" />
+            <div id="mergeVideoStatus" class="hint" style="margin-top:8px;">ยังไม่มีคลิปวิดีโอ</div>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <div class="row">
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Image Prompt (ภาพปก)</label>
-              <textarea id="coverPrompt" rows="4" placeholder="วาง Image Prompt สำหรับสร้างภาพปก..." class="input-dark text-sm"></textarea>
+              <label class="checkbox-row">
+                <input id="muteOriginalAudio" type="checkbox" checked />
+                <span><strong>ตัดเสียงคลิปต้นฉบับทิ้ง 100%</strong> (ใช้เฉพาะเพลง WAV)</span>
+              </label>
+              <label class="checkbox-row">
+                <input id="loopVideoToAudio" type="checkbox" checked />
+                <span><strong>วนลูปคลิปให้ยาวเท่าเพลง</strong></span>
+              </label>
+              <label>
+                <span>ความละเอียดวิดีโอ</span>
+                <select id="videoResolution">
+                  <option value="source">คงความละเอียดต้นฉบับ (เร็วกว่า)</option>
+                  <option value="1080">อัปสเกล 1080p (1920x1080 YouTube)</option>
+                </select>
+              </label>
             </div>
             <div>
-              <label class="block text-xs text-slate-400 mb-1">Motion Prompt (สำหรับยิงเข้า Google Flow)</label>
-              <textarea id="motionPrompt" rows="3" placeholder="เช่น Slow cinematic camera push-in, subtle lighting pulse, looping seamless motion..." class="input-dark text-sm"></textarea>
+              <label class="checkbox-row">
+                <input id="mergeFadeInEnable" type="checkbox" checked />
+                <span>เปิด Fade In ต้นคลิป (ภาพ + เสียง)</span>
+              </label>
+              <label>
+                <span>ความยาว Fade In (วินาที)</span>
+                <input id="mergeFadeInSec" type="number" step="0.5" min="0" max="10" value="1.5" />
+              </label>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="copyEl('coverPrompt')" class="btn-dark px-3 py-2 rounded-xl text-xs">📋 ก๊อป Image Prompt</button>
-              <button onclick="copyEl('motionPrompt')" class="btn-dark px-3 py-2 rounded-xl text-xs">📋 ก๊อป Motion Prompt</button>
-              <button onclick="triggerFlowBridge()" class="btn-purple px-3.5 py-2 rounded-xl text-xs">⚡ ยิงเข้า Flow (Bridge)</button>
-              <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener" class="btn-cyan px-3.5 py-2 rounded-xl text-xs inline-flex items-center">🎬 เปิด Google Flow ↗</a>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <label class="block text-xs text-slate-400">อัปโหลดรูปปก (ใช้ส่งเข้า Bridge หรือใช้ในหน้าตัดช็อต)</label>
-            <input id="coverImageInput" type="file" accept="image/*" onchange="handleCoverImageUpload(event)" class="input-dark text-xs" />
-            <div id="coverPreviewBox" class="h-48 rounded-xl border border-dashed border-slate-700 bg-slate-950/70 flex items-center justify-center overflow-hidden">
-              <span class="text-xs text-slate-500">ตัวอย่างภาพปกจะแสดงที่นี่</span>
+            <div>
+              <label class="checkbox-row">
+                <input id="mergeFadeOutEnable" type="checkbox" checked />
+                <span>เปิด Fade Out ท้ายคลิป (ภาพ + เสียง)</span>
+              </label>
+              <label>
+                <span>ความยาว Fade Out (วินาที)</span>
+                <input id="mergeFadeOutSec" type="number" step="0.5" min="0" max="10" value="2.5" />
+              </label>
             </div>
           </div>
         </div>
 
-        <!-- Upload Flow Video -->
-        <div class="subcard p-4 border-emerald-500/30 space-y-2">
-          <label class="block text-sm font-bold text-emerald-300">📥 ได้คลิปวิดีโอจาก Google Flow แล้ว? อัปโหลดมารอไว้เลยเพื่อส่งต่อไปหน้ารวมไฟล์:</label>
-          <input id="flowVideoInputTab2" type="file" accept="video/*" onchange="handleFlowVideoUpload(event)" class="input-dark text-xs" />
-          <div id="flowVideoStatusTab2" class="text-xs text-slate-400">รองรับ .mp4 / .webm — อัปแล้วกด "ไปหน้ารวมไฟล์ MV →" ได้เลย</div>
+        <div class="actions">
+          <button id="btnStartMerge" type="button" class="btn success">⚡ เริ่มรวมไฟล์ MV</button>
+          <span id="mergeProgressText" class="hint" style="margin:auto 0;"></span>
         </div>
 
-        <div class="flex flex-wrap justify-between gap-2 pt-1">
-          <button onclick="goTab(1)" class="btn-dark px-4 py-2 rounded-xl text-sm">← กลับหน้าสร้างเพลง</button>
-          <button onclick="goTab(3)" class="btn-cyan px-5 py-2.5 rounded-xl text-sm font-bold">ไปหน้ารวมไฟล์ MV (Merge) →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: MERGE MV (MUTE ORIGINAL + FADE IN/OUT + 1080P) ==================== -->
-    <section id="panel-3" class="hidden space-y-5">
-      <div class="card p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-cyan-300">🎬 3. หน้ารวมไฟล์ MV (ตัดเสียงคลิปต้นฉบับ 100% + เมนู Fade In / Fade Out)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">ประมวลผลในเครื่อง 100%</span>
+        <div id="mergeProgressWrap" class="progress-track hidden" style="margin-top:10px;">
+          <div id="mergeProgressBar" class="progress-fill"></div>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="subcard p-4 space-y-2">
-            <div class="text-xs font-bold text-cyan-300">1. ไฟล์เพลงหลัก (WAV / MP3)</div>
-            <div id="mergeAudioStatus" class="text-xs text-slate-400">ยังไม่มีไฟล์เพลง (อัปโหลดตรงนี้ได้เลย)</div>
-            <input type="file" accept="audio/*" onchange="handleManualSongUpload(event)" class="text-xs text-slate-300 w-full" />
+        <div id="mergedResultBox" class="hidden" style="margin-top:14px;">
+          <video id="mergedVideoPreview" controls class="preview-video"></video>
+          <div class="actions">
+            <a id="downloadMergedBtn" download="Ghosting-MV.webm" class="btn primary">⬇️ ดาวน์โหลด MV เต็มเพลง</a>
+            <button id="btnMergeToShorts" type="button" class="btn warn">✂️ ส่งไปหน้าตัดช็อต 9:16 →</button>
           </div>
-          <div class="subcard p-4 space-y-2">
-            <div class="text-xs font-bold text-purple-300">2. คลิปวิดีโอจาก Google Flow</div>
-            <div id="mergeVideoStatus" class="text-xs text-slate-400">ยังไม่มีคลิปวิดีโอ (อัปโหลดตรงนี้ได้เลย)</div>
-            <input type="file" accept="video/*" onchange="handleFlowVideoUpload(event)" class="text-xs text-slate-300 w-full" />
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: SMART SHORTS 9:16 ==================== -->
+      <section id="tab-shorts" class="panel hidden">
+        <h2>✂️ 4. ตัดช็อต 9:16 (Auto หาท่อนฮุก + Manual + วิเคราะห์ Fade อัตโนมัติ)</h2>
+
+        <div class="row">
+          <div class="sub-box">
+            <label style="margin-bottom:6px;"><span>ไฟล์เพลง (ถ้ายังไม่ได้โหลดในหน้า 3)</span></label>
+            <input id="shortsAudioFile" type="file" accept="audio/*" />
+          </div>
+          <div class="sub-box">
+            <label style="margin-bottom:6px;"><span>คลิปวิดีโอ (ถ้ายังไม่ได้โหลดในหน้า 3)</span></label>
+            <input id="shortsVideoFile" type="file" accept="video/*" />
           </div>
         </div>
 
-        <!-- Merge Controls -->
-        <div class="grid md:grid-cols-4 gap-4 subcard p-4">
-          <div class="space-y-2.5">
-            <div class="text-xs font-bold text-amber-300">🔇 เสียงต้นฉบับ &amp; ลูป</div>
-            <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="muteOriginalAudio" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-emerald-500" />
-              <span><b>ตัดเสียงคลิปต้นฉบับทิ้ง 100%</b><br/><span class="text-slate-400">ใช้เฉพาะเสียงเพลง WAV</span></span>
-            </label>
-            <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="loopVideoToAudio" type="checkbox" checked class="w-4 h-4 mt-0.5 accent-cyan-500" />
-              <span><b>วนลูปคลิปให้ยาวเท่าเพลง</b></span>
-            </label>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-purple-300">📺 ความละเอียดวิดีโอ</div>
-            <select id="videoResolution" class="input-dark text-xs">
-              <option value="source">คงความละเอียดต้นฉบับ (เร็วกว่า)</option>
-              <option value="1080">อัปสเกล 1080p (1920x1080 YouTube)</option>
+        <div class="row">
+          <label>
+            <span>แหล่งภาพ</span>
+            <select id="visualKind">
+              <option value="clip">คลิปจาก Flow/MV (ปิดเสียงคลิปอัตโนมัติ)</option>
+              <option value="image">ภาพปกที่อัปโหลดในหน้า 2</option>
             </select>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-cyan-300">🌅 เมนู Fade In (ต้นคลิป)</div>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="mergeFadeInEnable" type="checkbox" checked class="w-4 h-4 accent-cyan-500" />
-              เปิด Fade In (ภาพ + เสียง)
-            </label>
-            <div class="flex items-center gap-2">
-              <input id="mergeFadeInSec" type="number" step="0.5" min="0" max="10" value="1.5" class="input-dark text-xs w-20" />
-              <span class="text-xs text-slate-400">วินาที</span>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-rose-300">🌇 เมนู Fade Out (ท้ายคลิป)</div>
-            <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="mergeFadeOutEnable" type="checkbox" checked class="w-4 h-4 accent-rose-500" />
-              เปิด Fade Out (ภาพ + เสียง)
-            </label>
-            <div class="flex items-center gap-2">
-              <input id="mergeFadeOutSec" type="number" step="0.5" min="0" max="10" value="2.5" class="input-dark text-xs w-20" />
-              <span class="text-xs text-slate-400">วินาที</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="btnStartMerge" onclick="startMergeMV()" class="btn-green px-5 py-2.5 rounded-xl text-sm">⚡ เริ่มรวมไฟล์ MV (ตัดเสียงต้นฉบับ + ใส่ Fade)</button>
-          <span id="mergeProgressText" class="text-xs text-slate-300"></span>
-        </div>
-
-        <div id="mergeProgressWrap" class="hidden w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
-          <div id="mergeProgressBar" class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-2.5 rounded-full transition-all" style="width: 0%"></div>
-        </div>
-
-        <div id="mergedResultBox" class="hidden space-y-3 pt-3 border-t border-slate-800">
-          <div class="text-sm font-bold text-emerald-400">✅ รวมไฟล์ MV เสร็จสมบูรณ์!</div>
-          <video id="mergedVideoPreview" controls class="w-full max-h-80 rounded-xl bg-black border border-slate-700"></video>
-          <div class="flex flex-wrap gap-2">
-            <a id="downloadMergedBtn" download="Ghosting-MV.webm" class="btn-cyan px-4 py-2 rounded-xl text-sm inline-block">⬇ ดาวน์โหลด MV เต็มเพลง</a>
-            <button onclick="goTab(4)" class="btn-purple px-5 py-2 rounded-xl text-sm font-bold">ส่งไปหน้าตัดช็อต 9:16 →</button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-800">
-          <button onclick="goTab(2)" class="btn-dark px-4 py-2 rounded-xl text-sm">← กลับหน้าสร้างปก</button>
-          <button onclick="goTab(4)" class="btn-dark px-4 py-2 rounded-xl text-sm border-purple-500/50 text-purple-300">ไปหน้าตัดช็อต 9:16 →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: SMART SHORTS 9:16 ==================== -->
-    <section id="panel-4" class="hidden space-y-5">
-      <div class="card p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-purple-300">✂️ 4. หน้าตัดช็อต 9:16 (Auto หาท่อนฮุก/ช่วงเงียบ + Manual + วิเคราะห์ Fade)</h2>
-          <span class="text-xs px-2.5 py-1 rounded bg-purple-500/20 text-purple-300">YouTube Shorts / TikTok</span>
-        </div>
-
-        <!-- Visual & Fit Options (from v4.3.1 shorts.html) -->
-        <div class="grid md:grid-cols-4 gap-3 subcard p-4">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">แหล่งภาพ</label>
-            <select id="visualKind" class="input-dark text-xs">
-              <option value="clip">คลิปจาก Flow/MV · ปิดเสียงคลิปอัตโนมัติ</option>
-              <option value="image">ภาพปก + แสงขยับเบา ๆ</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">จัดวางภาพ 9:16</label>
-            <select id="shortsFit" class="input-dark text-xs">
-              <option value="crop">ครอปเต็มจอ (9:16 เต็มเฟรม)</option>
+          </label>
+          <label>
+            <span>จัดวางภาพ 9:16</span>
+            <select id="shortsFit">
+              <option value="crop">ครอปเต็มจอ 9:16</option>
               <option value="fit">เก็บภาพแนวนอนครบ · พื้นหลังเบลอ</option>
             </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ข้อความบนคลิป</label>
-            <select id="shortsTextMode" class="input-dark text-xs">
-              <option value="off">ไม่ใส่ข้อความเพิ่ม</option>
-              <option value="auto">ออโต้ · ชื่อเพลง + ช่อง</option>
+          </label>
+          <label>
+            <span>ข้อความบนคลิป</span>
+            <select id="shortsTextMode">
+              <option value="off">ไม่ใส่ข้อความ</option>
+              <option value="auto">ออโต้ (ชื่อเพลง)</option>
               <option value="manual">พิมพ์ข้อความเอง</option>
             </select>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">ฟอนต์ข้อความ</label>
-            <select id="shortsFont" class="input-dark text-xs">
-              <option value="Kanit">Kanit · หนา อ่านง่าย</option>
-              <option value="Prompt">Prompt · เรียบคม</option>
-              <option value="Chakra Petch">Chakra Petch · เหลี่ยมทันสมัย</option>
-            </select>
-          </div>
+          </label>
         </div>
 
         <div id="manualShortTextWrap" class="hidden">
-          <input id="manualShortText" type="text" placeholder="พิมพ์ข้อความที่จะขึ้นบนคลิป Shorts..." class="input-dark text-sm" />
+          <label><span>ข้อความที่จะขึ้นบนคลิป</span><input id="manualShortText" type="text" placeholder="พิมพ์ข้อความ..." /></label>
         </div>
 
-        <!-- Cut Mode -->
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="modeAutoBtn" onclick="setCutMode('auto')" class="btn-purple px-4 py-2 rounded-xl text-sm">🤖 ตัดอัตโนมัติ (วิเคราะห์ท่อนฮุก + ช่วงเงียบ)</button>
-          <button id="modeManualBtn" onclick="setCutMode('manual')" class="btn-dark px-4 py-2 rounded-xl text-sm">🎛️ ตัดแมนนวล (ระบุเวลาเอง)</button>
+        <div class="actions">
+          <button id="modeAutoBtn" type="button" class="btn primary">🤖 ตัดอัตโนมัติ (หาท่อนฮุก + จุดเงียบ)</button>
+          <button id="modeManualBtn" type="button" class="btn">🎛️ ตัดแมนนวล (ระบุเวลาเอง)</button>
         </div>
 
-        <div id="autoCutPanel" class="subcard p-4 border-purple-500/40 space-y-3">
-          <div class="flex flex-wrap items-center gap-4">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">ความยาวคลิปช็อต</label>
-              <select id="autoCutDuration" class="input-dark text-sm w-44">
+        <div id="autoCutPanel" class="sub-box">
+          <div class="row" style="align-items:end;">
+            <label style="margin-bottom:0;">
+              <span>ความยาวคลิปช็อต</span>
+              <select id="autoCutDuration">
                 <option value="15">15 วินาที</option>
-                <option value="16">16 วินาที</option>
                 <option value="20">20 วินาที</option>
                 <option value="30" selected>30 วินาที (ท่อนฮุก)</option>
                 <option value="45">45 วินาที</option>
                 <option value="60">60 วินาที</option>
               </select>
-            </div>
-            <div class="pt-5">
-              <button onclick="runSmartAutoAnalysis()" class="btn-cyan px-4 py-2 rounded-xl text-sm">🧠 วิเคราะห์เนื้อเพลง + หาท่อนฮุก + หาช่วงเงียบ</button>
+            </label>
+            <div>
+              <button id="btnRunAutoHook" type="button" class="btn primary">🧠 วิเคราะห์ท่อนฮุก + จุดเงียบ</button>
             </div>
           </div>
-          <p class="text-xs text-slate-400">ระบบย้อนไปอ่านเนื้อเพลงจากหน้า 1 หา <code>[Chorus]</code> / <code>[Hook]</code> จับคู่กับคลื่นเสียงจริงเพื่อเริ่มตัดตรงท่อนฮุกและขยับลงช่วงเงียบที่ใกล้ที่สุด</p>
         </div>
 
-        <!-- Waveform -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-400">
-            <span>กราฟคลื่นเสียง (แถบม่วง = ช่วงที่ตัด | คลิกบนกราฟเพื่อตั้งเวลาเริ่มต้นได้)</span>
+        <div style="margin:12px 0;">
+          <div class="progress-meta" style="margin-bottom:6px;">
+            <span>คลื่นเสียง (คลิกบนกราฟเพื่อเลือกเวลาเริ่มต้นได้)</span>
             <span id="songDurationLabel">ความยาวเพลง: --:--</span>
           </div>
-          <canvas id="waveformCanvas" class="waveform" width="1000" height="115"></canvas>
+          <canvas id="waveformCanvas" class="waveform" width="900" height="110"></canvas>
         </div>
 
-        <!-- Time & Fade -->
-        <div class="grid md:grid-cols-4 gap-4 subcard p-4">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">เวลาเริ่มต้น (วินาที)</label>
-            <input id="cutStartSec" type="number" step="0.1" min="0" value="30" oninput="onManualTimeChange()" class="input-dark text-sm" />
-            <div id="cutStartFmt" class="text-[11px] text-cyan-300 mt-1">00:30.0</div>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">เวลาสิ้นสุด (วินาที)</label>
-            <input id="cutEndSec" type="number" step="0.1" min="1" value="60" oninput="onManualTimeChange()" class="input-dark text-sm" />
-            <div id="cutEndFmt" class="text-[11px] text-cyan-300 mt-1">01:00.0</div>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Fade In จุดตัด (วินาที)</label>
-            <div class="flex items-center gap-2">
-              <input id="cutFadeInCheck" type="checkbox" checked class="w-4 h-4 accent-cyan-500" />
-              <input id="cutFadeInSec" type="number" step="0.1" min="0" max="5" value="1.2" class="input-dark text-sm" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Fade Out จุดตัด (วินาที)</label>
-            <div class="flex items-center gap-2">
-              <input id="cutFadeOutCheck" type="checkbox" checked class="w-4 h-4 accent-rose-500" />
-              <input id="cutFadeOutSec" type="number" step="0.1" min="0" max="5" value="1.8" class="input-dark text-sm" />
-            </div>
-          </div>
+        <div class="row">
+          <label>
+            <span>เวลาเริ่มต้น (วินาที) <small id="cutStartFmt"></small></span>
+            <input id="cutStartSec" type="number" step="0.1" min="0" value="30" />
+          </label>
+          <label>
+            <span>เวลาสิ้นสุด (วินาที) <small id="cutEndFmt"></small></span>
+            <input id="cutEndSec" type="number" step="0.1" min="1" value="60" />
+          </label>
+          <label>
+            <span class="checkbox-row"><input id="cutFadeInCheck" type="checkbox" checked /> Fade In (วินาที)</span>
+            <input id="cutFadeInSec" type="number" step="0.1" min="0" max="5" value="1.2" />
+          </label>
+          <label>
+            <span class="checkbox-row"><input id="cutFadeOutCheck" type="checkbox" checked /> Fade Out (วินาที)</span>
+            <input id="cutFadeOutSec" type="number" step="0.1" min="0" max="5" value="1.8" />
+          </label>
         </div>
 
-        <!-- Smart Fade Report -->
-        <div class="subcard p-4 border-amber-500/30 text-xs space-y-1.5">
-          <div class="font-bold text-amber-300">📊 รายงานการวิเคราะห์จุดตัดและคำแนะนำ Fade (ทั้ง Auto และ Manual):</div>
-          <div id="analysisBody" class="text-slate-300">โหลดไฟล์เพลงแล้วกดวิเคราะห์หรือปรับเวลาเอง ระบบจะเช็กความดังเสียง ณ จุดเริ่ม–จุดจบและเปิด Fade ให้อัตโนมัติถ้าเสียงตัดขาดกลางคำ</div>
+        <div id="analysisBody" class="status-box">โหลดไฟล์เพลงเพื่อวิเคราะห์จุดตัดและแนะนำ Fade อัตโนมัติ</div>
+
+        <div class="actions">
+          <button id="btnPreviewCutAudio" type="button" class="btn">🔊 ฟังตัวอย่างช่วงที่ตัด</button>
+          <button id="btnStopPreviewAudio" type="button" class="btn sm">⏹ หยุดฟัง</button>
+          <button id="btnRenderShort" type="button" class="btn success">✂️ สร้างคลิปช็อต 9:16</button>
+          <span id="cutProgressText" class="hint" style="margin:auto 0;"></span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3">
-          <button onclick="previewCutAudio()" class="btn-dark px-4 py-2 rounded-xl text-sm">🔊 ฟังตัวอย่างช่วงที่ตัด</button>
-          <button onclick="stopPreviewAudio()" class="btn-dark px-3 py-2 rounded-xl text-sm">⏹ หยุดฟัง</button>
-          <button onclick="renderShortClip()" class="btn-purple px-5 py-2.5 rounded-xl text-sm font-bold">✂️ สร้างคลิปช็อต 9:16 (พร้อม Fade)</button>
-          <span id="cutProgressText" class="text-xs text-slate-300"></span>
-        </div>
-
-        <div id="shortResultBox" class="hidden space-y-3 pt-3 border-t border-slate-800">
-          <div class="text-sm font-bold text-emerald-400">✅ ตัดช็อต 9:16 เสร็จเรียบร้อย!</div>
-          <video id="shortVideoPreview" controls class="max-h-96 rounded-xl bg-black border border-slate-700 mx-auto"></video>
-          <div class="text-center">
-            <a id="downloadShortBtn" download="Ghosting-Short-9x16.webm" class="btn-green px-5 py-2.5 rounded-xl text-sm inline-block">⬇ ดาวน์โหลดคลิปช็อต 9:16</a>
+        <div id="shortResultBox" class="hidden" style="margin-top:14px;text-align:center;">
+          <video id="shortVideoPreview" controls class="preview-video" style="max-width:340px;"></video>
+          <div class="actions" style="justify-content:center;">
+            <a id="downloadShortBtn" download="Ghosting-Short-9x16.webm" class="btn primary">⬇️ ดาวน์โหลดคลิปช็อต 9:16</a>
           </div>
         </div>
+      </section>
 
-        <div class="flex justify-between pt-2 border-t border-slate-800">
-          <button onclick="goTab(3)" class="btn-dark px-4 py-2 rounded-xl text-sm">← กลับหน้ารวมไฟล์</button>
+      <!-- ==================== TAB 5: PROJECT VAULT ==================== -->
+      <section id="tab-projects" class="panel hidden">
+        <div class="sign-panel-head">
+          <h2>📁 5. คลังโปรเจกต์เพลง</h2>
+          <button id="btnExportProjects" type="button" class="btn sm primary">💾 ส่งออกสำรอง JSON</button>
         </div>
-      </div>
-    </section>
+        <div id="projectList"></div>
+      </section>
 
-    <!-- ==================== TAB 5: PROJECT VAULT ==================== -->
-    <section id="panel-5" class="hidden space-y-5">
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-cyan-300">📁 5. คลังโปรเจกต์ Ghosting Studio</h2>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="exportProjectsJSON()" class="btn-cyan px-3 py-1.5 rounded-lg text-xs">💾 สำรองข้อมูล JSON</button>
-            <label class="btn-dark px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-              📥 นำเข้าไฟล์ JSON
-              <input type="file" accept=".json" class="hidden" onchange="importProjectsJSON(event)" />
-            </label>
+      <!-- ==================== TAB 6: API KEYS & CREDIT CHECK ==================== -->
+      <section id="tab-settings" class="panel hidden">
+        <h2>⚙️ 6. ตั้งค่าคีย์ API &amp; เช็กเครดิตสด</h2>
+        <p class="hint">กดปุ่ม <strong>🔑 รับคีย์ ↗</strong> หลังชื่อค่ายเพื่อเปิดหน้าเอา API Key ได้ทันที — บันทึกแล้วระบบเช็กเครดิต KIE.AI ให้อัตโนมัติ</p>
+
+        <div class="row">
+          <label>
+            <span class="label-head">
+              KIE.AI API Key
+              <a href="https://kie.ai/api-key" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_kie" type="password" placeholder="วาง KIE.AI API Key..." />
+          </label>
+
+          <label>
+            <span class="label-head">
+              CometAPI (Suno) Key
+              <a href="https://www.cometapi.com/console/token" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_comet" type="password" placeholder="วาง CometAPI Key..." />
+          </label>
+
+          <label>
+            <span class="label-head">
+              AI Music API (aimusicapi.ai) Key
+              <a href="https://aimusicapi.ai/dashboard" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_aimusic" type="password" placeholder="วาง AI Music API Key..." />
+          </label>
+
+          <label>
+            <span class="label-head">
+              MusicGPT API Key
+              <a href="https://musicgpt.com/api-dashboard" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_musicgpt" type="password" placeholder="วาง MusicGPT Key..." />
+          </label>
+
+          <label>
+            <span class="label-head">
+              Sunor.cc API Key
+              <a href="https://sunor.cc/dashboard" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_sunor" type="password" placeholder="วาง Sunor.cc Key..." />
+          </label>
+
+          <label>
+            <span class="label-head">
+              Crun.ai API Key
+              <a href="https://crun.ai/user-api-key" target="_blank" rel="noopener" class="key-link">🔑 รับคีย์ ↗</a>
+            </span>
+            <input id="key_crun" type="password" placeholder="วาง Crun.ai Key..." />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="btnSaveKeys" type="button" class="btn success">💾 บันทึกคีย์ทั้งหมด</button>
+          <button id="btnCheckCredit" type="button" class="btn primary">💰 เช็กเครดิต KIE.AI สด</button>
+        </div>
+
+        <div id="settingsStatus" class="status-box hidden"></div>
+
+        <div class="bridge-download-box">
+          <div class="bridge-download-head">
+            <strong>🔌 ปลั๊กอิน Ghosting Cloud Bridge v1.4 (สำหรับ Chrome / Kiwi Browser)</strong>
+            <a href="downloads/Ghosting_Cloud_Bridge_v1.4_KIWI.zip" download class="btn sm warn">⬇️ โหลดไฟล์ ZIP Bridge</a>
           </div>
         </div>
-        <div id="vaultList" class="space-y-2.5 text-sm"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 6: ALL API KEYS ==================== -->
-    <section id="panel-6" class="hidden space-y-5">
-      <div class="card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <h2 class="text-base font-bold text-cyan-300">⚙️ 6. ตั้งค่าคีย์ API (ครบทุกค่าย — เก็บในเครื่องเท่านั้น)</h2>
-          <button onclick="saveAllApiKeys()" class="btn-green px-4 py-2 rounded-xl text-sm">💾 บันทึกคีย์ทั้งหมด</button>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">KIE.AI API Key</label>
-            <input id="key_kie" type="password" placeholder="KIE.AI Bearer Key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">CometAPI (Suno • WAV) API Key</label>
-            <input id="key_comet" type="password" placeholder="CometAPI Key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">AI Music API (aimusicapi.ai) Key</label>
-            <input id="key_aimusic" type="password" placeholder="AI Music API Bearer Key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">MusicGPT API Key</label>
-            <input id="key_musicgpt" type="password" placeholder="MusicGPT Key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Sunor.cc API Key</label>
-            <input id="key_sunor" type="password" placeholder="Sunor x-api-key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Crun.ai API Key</label>
-            <input id="key_crun" type="password" placeholder="Crun x-api-key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Stability AI (Stable Audio 3) Key</label>
-            <input id="key_stability" type="password" placeholder="Stability AI Key..." class="input-dark text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">OpenAI API Key (สำหรับสร้างภาพปก)</label>
-            <input id="key_openai" type="password" placeholder="OpenAI sk-..." class="input-dark text-sm" />
-          </div>
-        </div>
-        <p id="apiSaveMsg" class="text-xs text-emerald-400"></p>
-      </div>
-    </section>
-
-  </main>
-
-<script>
-// ==================== PROVIDER SPECS (FROM v4.3.1) ====================
-const PROVIDER_SPECS = {
-  kie: {
-    name: 'KIE.AI',
-    base: 'https://api.kie.ai',
-    models: [
-      { v: 'V6', l: 'V6' },
-      { v: 'V6_MINI', l: 'V6 MINI' },
-      { v: 'V6_WILD', l: 'V6 WILD' },
-      { v: 'V5_5', l: 'V5.5' },
-      { v: 'V4_5', l: 'V4.5' }
-    ],
-    supportsWav: true,
-    note: 'KIE.AI: รองรับสร้างเพลง + แปลง WAV ต้นฉบับอัตโนมัติ (ai-music-api/convert-to-wav-format)'
-  },
-  comet: {
-    name: 'CometAPI (Suno • WAV)',
-    base: 'https://api.cometapi.com',
-    models: [
-      { v: 'chirp-hawk', l: 'chirp-hawk (Suno V5/V6)' },
-      { v: 'chirp-crow', l: 'chirp-crow' },
-      { v: 'chirp-bluejay', l: 'chirp-bluejay' },
-      { v: 'chirp-auk', l: 'chirp-auk' },
-      { v: 'chirp-v4', l: 'chirp-v4' }
-    ],
-    supportsWav: true,
-    note: 'CometAPI: รองรับ Suno + ดึงไฟล์ WAV จริงอัตโนมัติ (/suno/act/wav/{clip_id})'
-  },
-  aimusic: {
-    name: 'AI Music API (aimusicapi.ai)',
-    base: 'https://api.aimusicapi.ai/api/v1',
-    models: [
-      { v: 'chirp-v6', l: 'chirp-v6' },
-      { v: 'chirp-v6-mini', l: 'chirp-v6-mini' },
-      { v: 'chirp-v6-wild', l: 'chirp-v6-wild' }
-    ],
-    supportsWav: true,
-    note: 'AI Music API: รองรับ Suno V6 + ดาวน์โหลด WAV/MP3 (/sonic/download) + เช็กเครดิตได้'
-  },
-  musicgpt: {
-    name: 'MusicGPT',
-    base: 'https://api.musicgpt.com/api/public',
-    models: [
-      { v: 'v7-pro', l: 'v7-pro' },
-      { v: 'v7', l: 'v7' },
-      { v: 'v6-pro', l: 'v6-pro' },
-      { v: 'v6', l: 'v6' }
-    ],
-    supportsWav: true,
-    note: 'MusicGPT: คืนลิงก์ WAV มาให้ในผลลัพธ์โดยตรง (conversion_path_wav)'
-  },
-  sunor: {
-    name: 'Sunor.cc',
-    base: 'https://sunor.cc/api/v1',
-    models: [{ v: 'v6', l: 'v6' }],
-    supportsWav: false,
-    note: 'Sunor.cc: ค่ายส่งไฟล์ MP3 (เช็กเครดิตได้)'
-  },
-  crun: {
-    name: 'Crun.ai',
-    base: 'https://api.crun.ai/api/v1/client',
-    models: [
-      { v: 'v6', l: 'v6' },
-      { v: 'v6_mini', l: 'v6_mini' },
-      { v: 'v6_wild', l: 'v6_wild' }
-    ],
-    supportsWav: false,
-    note: 'Crun.ai: รองรับ Suno V6 (ค่ายส่งไฟล์ MP3 / เช็กเครดิตได้)'
-  },
-  stability: {
-    name: 'Stability AI — Stable Audio 3',
-    base: 'https://api.stability.ai',
-    models: [{ v: 'stable-audio-2.5', l: 'Stable Audio 2.5 / 3' }],
-    supportsWav: true,
-    note: 'Stability AI: สร้างเพลง/ดนตรี WAV ตรงจาก API (output_format: wav)'
-  },
-  suno: {
-    name: 'Suno (เว็บที่ล็อกอิน)',
-    base: 'https://suno.com',
-    models: [{ v: 'web', l: 'Suno Web (เปิดหน้าเว็บ)' }],
-    supportsWav: true,
-    note: 'โหมด Suno Web: กดสร้างเพลงเพื่อเปิด suno.com แล้วอัปโหลดไฟล์ WAV/MP3 ที่โหลดได้เข้า Pipeline'
-  }
-};
-
-const KEY_LIST = ['kie', 'comet', 'aimusic', 'musicgpt', 'sunor', 'crun', 'stability', 'openai'];
-
-const state = {
-  coverDataUrl: null,
-  audioBlob: null,
-  audioUrl: null,
-  audioName: '',
-  audioBuffer: null,
-  rmsProfile: [],
-  videoBlob: null,
-  videoUrl: null,
-  videoName: '',
-  mergedBlob: null,
-  mergedUrl: null,
-  cutMode: 'auto',
-  previewSource: null,
-  previewCtx: null
-};
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadAllApiKeys();
-  onProviderChange();
-  renderVaultList();
-  syncPipelineBadges();
-  document.getElementById('shortsTextMode').addEventListener('change', (e) => {
-    document.getElementById('manualShortTextWrap').classList.toggle('hidden', e.target.value !== 'manual');
-  });
-});
-
-function goTab(num) {
-  for (let i = 1; i <= 6; i++) {
-    document.getElementById(`panel-${i}`).classList.toggle('hidden', i !== num);
-    document.getElementById(`tab-${i}`).classList.toggle('active', i === num);
-  }
-  syncPipelineBadges();
-  if (num === 4 && state.audioBuffer) { drawWaveform(); analyzeFadeAtCutPoints(); }
-  if (num === 5) renderVaultList();
-}
-
-function onProviderChange() {
-  const p = document.getElementById('musicProvider').value;
-  const spec = PROVIDER_SPECS[p];
-  const sel = document.getElementById('modelSelect');
-  sel.innerHTML = spec.models.map(m => `<option value="${m.v}">${m.l}</option>`).join('');
-  document.getElementById('providerInfoBanner').textContent = `ℹ️ ${spec.note}`;
-}
-
-function syncChannelToCover() {
-  const ch = document.getElementById('channelName').value;
-  if (ch) {
-    document.getElementById('coverChannel').value = ch;
-    onCoverChannelChange();
-  }
-}
-
-function onCoverChannelChange() {
-  const ch = document.getElementById('coverChannel').value;
-  if (ch === 'Ghosting Music') document.getElementById('artStyle').value = 'Pixar-inspired 3D';
-  else if (ch === 'The Ghost Music Studio') document.getElementById('artStyle').value = 'Cinematic';
-}
-
-function syncPipelineBadges() {
-  const title = document.getElementById('songTitle').value.trim() || state.audioName || 'ยังไม่ได้เลือกเพลง';
-  document.getElementById('tab2SongBadge').textContent = state.audioUrl ? `🎵 ${title}` : 'ยังไม่ได้เลือกไฟล์เพลง';
-  document.getElementById('mergeAudioStatus').textContent = state.audioUrl ? `✅ พร้อมใช้งาน: ${state.audioName || title}` : 'ยังไม่มีไฟล์เพลง (อัปโหลดตรงนี้ได้เลย)';
-  document.getElementById('mergeVideoStatus').textContent = state.videoUrl ? `✅ พร้อมใช้งาน: ${state.videoName}` : 'ยังไม่มีคลิปวิดีโอ (อัปโหลดตรงนี้ได้เลย)';
-}
-
-// ==================== API KEY MANAGEMENT ====================
-function loadAllApiKeys() {
-  // Backward compatibility with old key name
-  const legacyKie = localStorage.getItem('ghosting_kie_key');
-  if (legacyKie && !localStorage.getItem('ghosting_key_kie')) {
-    localStorage.setItem('ghosting_key_kie', legacyKie);
-  }
-  KEY_LIST.forEach(k => {
-    const val = localStorage.getItem('ghosting_key_' + k) || '';
-    const el = document.getElementById('key_' + k);
-    if (el) el.value = val;
-  });
-}
-
-function saveAllApiKeys() {
-  KEY_LIST.forEach(k => {
-    const el = document.getElementById('key_' + k);
-    if (el) localStorage.setItem('ghosting_key_' + k, el.value.trim());
-  });
-  document.getElementById('apiSaveMsg').textContent = '✅ บันทึกคีย์ API ทุกค่ายลงในเครื่องเรียบร้อยแล้ว';
-}
-
-function getKey(provider) {
-  return (document.getElementById('key_' + provider)?.value || localStorage.getItem('ghosting_key_' + provider) || '').trim();
-}
-
-// ==================== UNIFIED MULTI-PROVIDER API ====================
-function clearSongForm() {
-  document.getElementById('songTitle').value = '';
-  document.getElementById('songStyle').value = '';
-  document.getElementById('songLyrics').value = '';
-  document.getElementById('negativeTags').value = '';
-  document.getElementById('instrumentalOnly').checked = false;
-  syncPipelineBadges();
-}
-
-async function apiJson(provider, path, body) {
-  const spec = PROVIDER_SPECS[provider];
-  const key = getKey(provider);
-  if (!key) {
-    alert(`กรุณาใส่ ${spec.name} API Key ในแท็บ 6 ก่อนครับ`);
-    goTab(6);
-    throw new Error(`ยังไม่ได้ใส่ ${spec.name} API Key`);
-  }
-  const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
-  if (['kie', 'comet', 'aimusic'].includes(provider)) headers['Authorization'] = 'Bearer ' + key;
-  else if (provider === 'musicgpt') headers['Authorization'] = key;
-  else headers['x-api-key'] = key;
-
-  const res = await fetch(spec.base + path, {
-    method: body ? 'POST' : 'GET',
-    headers,
-    ...(body ? { body: JSON.stringify(body) } : {})
-  });
-  const text = await res.text();
-  let data;
-  try { data = JSON.parse(text); } catch { throw new Error(`${spec.name}: HTTP ${res.status} ตอบกลับไม่ใช่ JSON`); }
-  const code = data.code == null || (provider === 'comet' && data.code === 'success') ? null : Number(data.code);
-  if (!res.ok || data.success === false || (code !== null && ![0, 200, 201, 202].includes(code))) {
-    throw new Error(`${spec.name}: ${data.msg || data.message || data.error?.message || data.error || 'HTTP ' + res.status}`);
-  }
-  return { ...data, _httpStatus: res.status };
-}
-
-async function checkProviderCredits() {
-  const provider = document.getElementById('musicProvider').value;
-  if (provider === 'aimusic') {
-    try { const d = await apiJson('aimusic', '/get-credits'); alert(`AI Music API คงเหลือ: ${d.credits} credits`); }
-    catch (e) { alert(e.message); }
-  } else if (provider === 'sunor') {
-    try { const d = await apiJson('sunor', '/account/balance'); alert(`Sunor.cc คงเหลือ: ${d.data?.available} (จองไว้ ${d.data?.frozen ?? 0})`); }
-    catch (e) { alert(e.message); }
-  } else if (provider === 'crun') {
-    try { const d = await apiJson('crun', '/account/balance'); alert(`Crun.ai คงเหลือ: ${d.data?.balance} credits`); }
-    catch (e) { alert(e.message); }
-  } else {
-    alert(`ดูยอดเครดิตของ ${PROVIDER_SPECS[provider].name} ได้ที่หน้า Dashboard ของค่ายโดยตรงครับ`);
-  }
-}
-
-async function generateSong() {
-  const provider = document.getElementById('musicProvider').value;
-  if (provider === 'suno') {
-    window.open('https://suno.com/create', '_blank');
-    return;
-  }
-
-  const format = document.getElementById('audioFormatSelect').value; // Default 'wav'
-  const model = document.getElementById('modelSelect').value;
-  const title = document.getElementById('songTitle').value.trim();
-  const style = document.getElementById('songStyle').value.trim();
-  const lyrics = document.getElementById('songLyrics').value.trim();
-  const instrumental = document.getElementById('instrumentalOnly').checked;
-  const vocalGender = document.getElementById('vocalGender').value;
-  const variety = document.getElementById('variety').value;
-  const negativeTags = document.getElementById('negativeTags').value.trim();
-
-  if (!title) return alert('กรุณาใส่ชื่อเพลงก่อนครับ');
-  if (!style) return alert('กรุณาใส่สไตล์เพลงก่อนครับ');
-  if (!instrumental && !lyrics) return alert('กรุณาใส่เนื้อเพลง (หรือติ๊กเพลงบรรเลง) ก่อนครับ');
-
-  const statusBox = document.getElementById('genStatusBox');
-  const statusText = document.getElementById('genStatusText');
-  const progBar = document.getElementById('genProgressBar');
-  const percentEl = document.getElementById('genPercent');
-  const container = document.getElementById('tracksContainer');
-
-  statusBox.classList.remove('hidden');
-  container.innerHTML = '';
-  statusText.textContent = `🚀 กำลังส่งคำสั่งสร้างเพลงไปยัง ${PROVIDER_SPECS[provider].name}...`;
-  progBar.style.width = '12%';
-  percentEl.textContent = '12%';
-
-  try {
-    let taskId = '';
-    if (provider === 'kie') {
-      const inp = { custom_mode: true, instrumental, model, title: title.slice(0, 80), style };
-      if (!instrumental) inp.lyrics = lyrics;
-      if (vocalGender) inp.vocal_gender = vocalGender;
-      if (variety !== '') inp.variety = Number(variety);
-      if (negativeTags) inp.negative_tags = negativeTags;
-      const res = await apiJson('kie', '/api/v1/jobs/createTask', { model: 'ai-music-api/generate', input: inp });
-      taskId = res?.data?.taskId || res?.data?.task_id || res?.taskId || '';
-    } else if (provider === 'comet') {
-      const body = { generation_type: 'TEXT', metadata: { create_mode: 'custom' }, mv: model, title, tags: style, prompt: instrumental ? '' : lyrics, make_instrumental: instrumental };
-      if (negativeTags) body.negative_tags = negativeTags;
-      const res = await apiJson('comet', '/suno/submit/music', body);
-      taskId = typeof res.data === 'string' ? res.data : (res.task_id || res.data?.task_id || '');
-    } else if (provider === 'aimusic') {
-      const body = { task_type: 'create_music', custom_mode: true, mv: model, title: title.slice(0, 80), tags: style, make_instrumental: instrumental, use_suno_cdn: false };
-      if (!instrumental) body.prompt = lyrics;
-      if (negativeTags) body.negative_tags = negativeTags;
-      if (vocalGender) body.vocal_gender = vocalGender;
-      const res = await apiJson('aimusic', '/sonic/create', body);
-      taskId = res.task_id || res.data?.task_id || '';
-    } else if (provider === 'musicgpt') {
-      const body = { model, title, music_style: style, lyrics: instrumental ? '' : lyrics, make_instrumental: instrumental, generate_album_cover: false };
-      if (vocalGender) body.gender = vocalGender === 'm' ? 'male' : 'female';
-      const res = await apiJson('musicgpt', '/v2/MusicAI', body);
-      taskId = res.task_id || res.data?.task_id || '';
-    } else if (provider === 'sunor') {
-      const params = { model_version: 'v6', title, tags: style, make_instrumental: instrumental };
-      if (!instrumental) params.prompt = lyrics;
-      if (negativeTags) params.negative_tags = negativeTags;
-      const res = await apiJson('sunor', '/task', { model: 'suno', task_type: 'music', audio_format: 'mp3', input: params });
-      taskId = res.task_id || res.data?.task_id || res.data?.taskId || '';
-    } else if (provider === 'crun') {
-      const params = { mode: 'custom', model, instrumental, title: title.slice(0, 100), tags: style };
-      if (!instrumental) params.lyrics = lyrics;
-      if (vocalGender) params.vocal_gender = vocalGender;
-      if (negativeTags) params.negative_tags = negativeTags.slice(0, 200);
-      if (variety !== '') params.variety = Number(variety);
-      const res = await apiJson('crun', '/job/CreateTask', { model: 'suno/music-generate', input: params });
-      taskId = res.task_id || res.data?.task_id || res.data?.taskId || '';
-    } else if (provider === 'stability') {
-      return await generateStabilityAudio(title, style, format);
-    }
-
-    if (!taskId) throw new Error('ไม่ได้รับ Task ID กลับมา (ตรวจประวัติค่ายก่อนส่งซ้ำ)');
-    document.getElementById('manualTaskId').value = taskId;
-    await pollAndPrepareTracks(provider, taskId, title, format);
-  } catch (err) {
-    statusText.textContent = '❌ ' + err.message;
-  }
-}
-
-async function fetchExistingTask() {
-  const provider = document.getElementById('musicProvider').value;
-  const taskId = document.getElementById('manualTaskId').value.trim();
-  const title = document.getElementById('songTitle').value.trim() || 'Ghosting Track';
-  const format = document.getElementById('audioFormatSelect').value;
-  if (!taskId) return alert('ใส่ Task ID ก่อนครับ');
-  document.getElementById('genStatusBox').classList.remove('hidden');
-  await pollAndPrepareTracks(provider, taskId, title, format);
-}
-
-async function pollAndPrepareTracks(provider, taskId, title, format) {
-  const statusText = document.getElementById('genStatusText');
-  const progBar = document.getElementById('genProgressBar');
-  const percentEl = document.getElementById('genPercent');
-
-  statusText.textContent = `⏳ กำลังสร้างเพลง (${PROVIDER_SPECS[provider].name} | Task: ${taskId})...`;
-
-  let tracks = [];
-  for (let i = 0; i < 65; i++) {
-    await sleep(4000);
-    const p = Math.min(92, 18 + i * 3);
-    progBar.style.width = p + '%';
-    percentEl.textContent = p + '%';
-
-    const res = await pollProviderOnce(provider, taskId);
-    if (res.complete && res.tracks.length > 0) {
-      tracks = res.tracks;
-      break;
-    }
-  }
-
-  if (!tracks.length) throw new Error('หมดเวลารอผลลัพธ์ — นำ Task ID ด้านบนมากด "ดึงงาน" ใหม่ได้โดยไม่เสียเครดิต');
-
-  progBar.style.width = '100%';
-  percentEl.textContent = '100%';
-
-  // Auto WAV conversion for providers that support it when format === 'wav'
-  if (format === 'wav' && PROVIDER_SPECS[provider].supportsWav) {
-    statusText.textContent = '🔄 สร้างเพลงครบ 100% — กำลังเตรียมไฟล์ WAV ต้นฉบับอัตโนมัติ (Default)...';
-    renderTracks(tracks, 'converting_wav', 'wav');
-
-    const wavReady = await Promise.all(tracks.map(async (t) => {
-      if (t.wavUrl) return { ...t, finalUrl: t.wavUrl, fileExt: 'wav' };
-      try {
-        const wUrl = await convertTrackToWavByProvider(provider, taskId, t.id);
-        return { ...t, finalUrl: wUrl, fileExt: 'wav' };
-      } catch {
-        return { ...t, finalUrl: t.url, fileExt: 'mp3' };
-      }
-    }));
-    statusText.textContent = '✅ พร้อมใช้งาน! เตรียมไฟล์ WAV เรียบร้อยทุกแทร็ก';
-    renderTracks(wavReady, 'ready', 'wav');
-  } else {
-    const ext = (format === 'wav' && !PROVIDER_SPECS[provider].supportsWav) ? 'mp3' : format;
-    const ready = tracks.map(t => ({ ...t, finalUrl: (ext === 'wav' && t.wavUrl) ? t.wavUrl : t.url, fileExt: ext }));
-    statusText.textContent = `✅ สร้างเพลงเสร็จสมบูรณ์ (.${ext.toUpperCase()})!`;
-    renderTracks(ready, 'ready', ext);
-  }
-}
-
-async function pollProviderOnce(provider, taskId) {
-  const id = encodeURIComponent(taskId);
-  if (provider === 'kie') {
-    let d;
-    try { d = (await apiJson('kie', '/api/v1/jobs/recordInfo?taskId=' + id)).data; }
-    catch { d = (await apiJson('kie', '/api/v1/generate/record-info?taskId=' + id)).data; }
-    const s = String(d?.state || d?.status || '').toLowerCase();
-    if (['fail', 'failed', 'create_task_failed', 'generate_audio_failed'].includes(s)) throw new Error('KIE: ' + (d.failMsg || d.errorMessage || s));
-    const complete = ['success', 'succeeded', 'complete', 'completed'].includes(s);
-    if (!complete) return { complete: false, tracks: [] };
-    let p = d.resultJson ?? d.result_json ?? {};
-    if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = {}; } }
-    let list = (Array.isArray(p) ? p : null) || d.response?.sunoData || d.response?.data || d.sunoData || p.response?.sunoData || p.sunoData || p.data || [];
-    if (!Array.isArray(list)) list = list?.sunoData || list?.data || [];
-    const tracks = list.map(t => ({
-      id: t.id || t.audio_id || t.audioId || t.clip_id || '',
-      title: t.title || '',
-      url: t.audio_url || t.audioUrl || t.sunoAudioUrl || '',
-      wavUrl: t.audio_wav_url || t.audioWavUrl || t.wav_url || '',
-      duration: t.duration || 0
-    })).filter(t => t.url || t.wavUrl);
-    return { complete: true, tracks };
-  }
-  if (provider === 'comet') {
-    const res = await apiJson('comet', '/suno/fetch/' + id);
-    const d = res.data || {};
-    const s = String(d.status || '').toLowerCase();
-    if (['failed', 'failure', 'error'].includes(s)) throw new Error('CometAPI: ' + (d.fail_reason || s));
-    const complete = ['success', 'completed', 'complete', 'succeeded'].includes(s);
-    const tracks = (Array.isArray(d.data) ? d.data : []).map(t => ({ id: t.clip_id || t.id || '', title: t.title || '', url: t.audio_url || '', duration: t.duration || 0 })).filter(t => t.url);
-    return { complete, tracks };
-  }
-  if (provider === 'aimusic') {
-    const res = await apiJson('aimusic', '/sonic/task/' + id);
-    const clips = Array.isArray(res.data) ? res.data : [];
-    const failed = clips.find(t => ['failed', 'failure', 'error'].includes(String(t.state).toLowerCase()));
-    if (failed) throw new Error('AI Music API: ' + (failed.error_message || 'failed'));
-    const complete = clips.length > 0 && clips.every(t => t.state === 'succeeded' && t.audio_url);
-    return { complete, tracks: complete ? clips.map(t => ({ id: t.clip_id || '', title: t.title || '', url: t.audio_url, duration: t.duration || 0 })) : [] };
-  }
-  if (provider === 'musicgpt') {
-    const res = await apiJson('musicgpt', '/v1/byId?conversionType=MUSIC_AI&task_id=' + id);
-    const c = res.conversion || res.data?.conversion || {};
-    const s = String(c.status || '').toLowerCase();
-    if (['failed', 'failure', 'error'].includes(s)) throw new Error('MusicGPT: ' + (c.message || s));
-    const complete = ['success', 'completed', 'complete', 'succeeded'].includes(s);
-    const tracks = [1, 2].map(i => ({ id: c['conversion_id_' + i] || '', title: c['title_' + i] || '', url: c['conversion_path_' + i] || '', wavUrl: c['conversion_path_wav_' + i] || '', duration: c['conversion_duration_' + i] || 0 })).filter(t => t.url || t.wavUrl);
-    return { complete, tracks };
-  }
-  if (provider === 'sunor') {
-    const res = await apiJson('sunor', '/task/' + id);
-    const d = res.data || {};
-    const s = String(d.status || '').toLowerCase();
-    if (['failed', 'failure', 'error'].includes(s)) throw new Error('Sunor: ' + (d.error || s));
-    const complete = ['success', 'completed', 'complete', 'succeeded'].includes(s);
-    const items = Array.isArray(d.output?.result) ? d.output.result : [];
-    return { complete, tracks: items.map(t => ({ id: t.id || '', title: t.title || '', url: t.audio_url || '', duration: t.metadata?.duration || 0 })).filter(t => t.url) };
-  }
-  // crun
-  const res = await apiJson('crun', '/job/TaskInfo?task_id=' + id);
-  const d = res.data || res;
-  const r = d.result || d.output || d;
-  const s = String(d.status || d.state || r.status || '').toLowerCase();
-  if (['failed', 'failure', 'error'].includes(s)) throw new Error('Crun: ' + (d.message || s));
-  const complete = ['success', 'completed', 'complete', 'succeeded'].includes(s);
-  const items = r.suno_data || r.tracks || r.audios || [];
-  return { complete, tracks: (Array.isArray(items) ? items : []).map(t => ({ id: t.suno_id || t.audio_id || t.id || '', title: t.title || '', url: t.suno_audio_url || t.audio_url || t.url || '', duration: t.duration || 0 })).filter(t => t.url) };
-}
-
-async function convertTrackToWavByProvider(provider, taskId, audioId) {
-  if (!audioId) throw new Error('Missing audioId');
-  if (provider === 'kie') {
-    const res = await apiJson('kie', '/api/v1/jobs/createTask', {
-      model: 'ai-music-api/convert-to-wav-format',
-      input: { task_id: taskId, audio_id: audioId }
-    });
-    const wavTaskId = res?.data?.taskId || res?.data?.task_id || res?.taskId;
-    if (!wavTaskId) throw new Error('No WAV taskId');
-    for (let i = 0; i < 40; i++) {
-      await sleep(3000);
-      let d;
-      try { d = (await apiJson('kie', '/api/v1/jobs/recordInfo?taskId=' + encodeURIComponent(wavTaskId))).data; }
-      catch { d = (await apiJson('kie', '/api/v1/wav/record-info?taskId=' + encodeURIComponent(wavTaskId))).data; }
-      let p = d.resultJson ?? d.result_json ?? {};
-      if (typeof p === 'string') { try { p = JSON.parse(p); } catch { p = {}; } }
-      const wavUrl = d.response?.audioWavUrl || d.response?.audio_wav_url || d.audioWavUrl || d.audio_wav_url || p.data?.audioWavUrl || p.audio_wav_url || p.wav_url || p.resultUrls?.[0];
-      if (wavUrl) return wavUrl;
-    }
-    throw new Error('KIE WAV timeout');
-  }
-  if (provider === 'comet') {
-    for (let i = 0; i < 15; i++) {
-      const r = await apiJson('comet', '/suno/act/wav/' + encodeURIComponent(audioId));
-      if (r.wav_file_url) return r.wav_file_url;
-      await sleep(3000);
-    }
-    throw new Error('Comet WAV timeout');
-  }
-  if (provider === 'aimusic') {
-    for (let i = 0; i < 15; i++) {
-      const r = await apiJson('aimusic', '/sonic/download', { clip_id: audioId, formats: ['wav'] });
-      const file = r.data?.files?.find(f => f.format === 'wav' && f.file_url);
-      if (file) return file.file_url;
-      await sleep(3000);
-    }
-    throw new Error('AI Music WAV timeout');
-  }
-  throw new Error('WAV not supported');
-}
-
-async function generateStabilityAudio(title, style, format) {
-  const key = getKey('stability');
-  if (!key) { alert('ใส่ Stability AI Key ในแท็บ 6 ก่อนครับ'); goTab(6); return; }
-  const fd = new FormData();
-  fd.append('prompt', style);
-  fd.append('output_format', format === 'wav' ? 'wav' : 'mp3');
-  fd.append('duration', '180');
-  const res = await fetch('https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, Accept: 'audio/*' },
-    body: fd
-  });
-  if (!res.ok) throw new Error('Stability AI: HTTP ' + res.status);
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  await loadAudioBlobIntoState(blob, `${title}.${format}`);
-  document.getElementById('genProgressBar').style.width = '100%';
-  document.getElementById('genPercent').textContent = '100%';
-  document.getElementById('genStatusText').textContent = '✅ สร้างเพลงจาก Stability AI สำเร็จ!';
-  renderTracks([{ title, finalUrl: url, fileExt: format, duration: state.audioBuffer?.duration || 0 }], 'ready', format);
-}
-
-function renderTracks(tracks, mode, defaultExt) {
-  const container = document.getElementById('tracksContainer');
-  container.innerHTML = '';
-  tracks.forEach((t, idx) => {
-    const ext = (t.fileExt || defaultExt || 'wav').toUpperCase();
-    const isConverting = mode === 'converting_wav';
-    const url = t.finalUrl || t.url || t.wavUrl;
-    const safeTitle = (t.title || document.getElementById('songTitle').value.trim() || `Track-${idx + 1}`).replace(/'/g, '');
-    const div = document.createElement('div');
-    div.className = 'subcard p-4 space-y-2.5';
-    div.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="font-semibold text-sm text-white">🎵 ${safeTitle} <span class="text-xs text-slate-400">(${Math.round(t.duration || 0)} วิ)</span></div>
-        <span class="text-xs px-2.5 py-0.5 rounded-full ${isConverting ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">
-          ${isConverting ? '⏳ กำลังเตรียม WAV...' : `พร้อมใช้งาน (.${ext})`}
-        </span>
-      </div>
-      <audio controls src="${url}" class="w-full h-9"></audio>
-      <div class="flex flex-wrap gap-2">
-        <a href="${url}" download="${safeTitle}.${ext.toLowerCase()}" target="_blank" class="btn-cyan px-3.5 py-1.5 rounded-lg text-xs ${isConverting ? 'opacity-50 pointer-events-none' : ''}">
-          ⬇ ดาวน์โหลดเพลง (.${ext})
-        </a>
-        <button onclick="useRemoteTrack('${url}', '${safeTitle}.${ext.toLowerCase()}')" class="btn-green px-3.5 py-1.5 rounded-lg text-xs ${isConverting ? 'opacity-50 pointer-events-none' : ''}">
-          ✅ ใช้เพลงนี้ส่งไปหน้าสร้างปก →
-        </button>
-      </div>
-    `;
-    container.appendChild(div);
-  });
-}
-
-async function useRemoteTrack(url, filename) {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    await loadAudioBlobIntoState(blob, filename);
-    goTab(2);
-  } catch {
-    alert('เบราว์เซอร์ติด CORS ตอนดึงไฟล์อัตโนมัติ กรุณากด "ดาวน์โหลดเพลง" แล้วอัปโหลดไฟล์เข้าช่องเพลงครับ');
-  }
-}
-
-async function handleManualSongUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  await loadAudioBlobIntoState(file, file.name);
-  alert(`โหลดไฟล์เพลง "${file.name}" เรียบร้อย! พร้อมส่งต่อทุกหน้า`);
-}
-
-async function loadAudioBlobIntoState(blob, name) {
-  if (state.audioUrl) URL.revokeObjectURL(state.audioUrl);
-  state.audioBlob = blob;
-  state.audioUrl = URL.createObjectURL(blob);
-  state.audioName = name;
-  const ab = await blob.arrayBuffer();
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  state.audioBuffer = await ctx.decodeAudioData(ab);
-  computeRmsProfile(state.audioBuffer);
-  ctx.close();
-  const dur = state.audioBuffer.duration;
-  document.getElementById('songDurationLabel').textContent = `ความยาวเพลง: ${formatTime(dur)} (${dur.toFixed(1)} วิ)`;
-  syncPipelineBadges();
-}
-
-// ==================== TAB 2: COVER & FLOW ====================
-function clearCoverAll() {
-  document.getElementById('songTitle').value = '';
-  document.getElementById('songLyrics').value = '';
-  document.getElementById('coverPrompt').value = '';
-  document.getElementById('motionPrompt').value = '';
-  document.getElementById('coverImageInput').value = '';
-  state.coverDataUrl = null;
-  document.getElementById('coverPreviewBox').innerHTML = '<span class="text-xs text-slate-500">ตัวอย่างภาพปกจะแสดงที่นี่</span>';
-  syncPipelineBadges();
-}
-
-function handleCoverImageUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.coverDataUrl = reader.result;
-    document.getElementById('coverPreviewBox').innerHTML = `<img src="${state.coverDataUrl}" class="h-full w-full object-contain" />`;
-  };
-  reader.readAsDataURL(file);
-}
-
-function triggerFlowBridge() {
-  window.postMessage({
-    type: 'GHOSTING_BRIDGE_SEND_FLOW',
-    channel: document.getElementById('coverChannel').value,
-    artStyle: document.getElementById('artStyle').value,
-    coverRatio: document.getElementById('coverRatio').value,
-    artWarning: document.getElementById('artWarning').value,
-    flowVideoModel: document.getElementById('flowVideoModel').value,
-    coverPrompt: document.getElementById('coverPrompt').value,
-    motionPrompt: document.getElementById('motionPrompt').value,
-    coverImage: state.coverDataUrl
-  }, '*');
-  alert('ส่งคำสั่งไปยัง Bridge แล้ว! (เปิด Google Flow เพื่อใช้งานได้เลย)');
-}
-
-function handleFlowVideoUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
-  state.videoBlob = file;
-  state.videoUrl = URL.createObjectURL(file);
-  state.videoName = file.name;
-  document.getElementById('flowVideoStatusTab2').textContent = `✅ อัปโหลดคลิป "${file.name}" เรียบร้อย — กด "ไปหน้ารวมไฟล์ MV →" ได้เลย`;
-  syncPipelineBadges();
-}
-
-function copyEl(id) {
-  navigator.clipboard.writeText(document.getElementById(id).value);
-  alert('ก๊อปปี้ข้อความเรียบร้อย!');
-}
-
-// ==================== TAB 3: MERGE MV ====================
-async function startMergeMV() {
-  if (!state.audioBuffer || !state.videoUrl) return alert('ต้องมีทั้ง "ไฟล์เพลง WAV/MP3" และ "คลิปวิดีโอจาก Flow" ก่อนครับ');
-  const muteOriginal = document.getElementById('muteOriginalAudio').checked;
-  const loopVideo = document.getElementById('loopVideoToAudio').checked;
-  const resMode = document.getElementById('videoResolution').value;
-  const fadeInSec = document.getElementById('mergeFadeInEnable').checked ? (parseFloat(document.getElementById('mergeFadeInSec').value) || 0) : 0;
-  const fadeOutSec = document.getElementById('mergeFadeOutEnable').checked ? (parseFloat(document.getElementById('mergeFadeOutSec').value) || 0) : 0;
-
-  const btn = document.getElementById('btnStartMerge');
-  const progText = document.getElementById('mergeProgressText');
-  const progWrap = document.getElementById('mergeProgressWrap');
-  const progBar = document.getElementById('mergeProgressBar');
-
-  btn.disabled = true;
-  progWrap.classList.remove('hidden');
-  progText.textContent = '⏳ กำลังเตรียม Canvas & ตัดเสียงคลิปต้นฉบับ...';
-
-  try {
-    const video = document.createElement('video');
-    video.src = state.videoUrl;
-    video.muted = muteOriginal;
-    video.loop = loopVideo;
-    video.playsInline = true;
-    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
-
-    const width = resMode === '1080' ? 1920 : (video.videoWidth || 1280);
-    const height = resMode === '1080' ? 1080 : (video.videoHeight || 720);
-    const totalDur = state.audioBuffer.duration;
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    const ctx2d = canvas.getContext('2d');
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const source = audioCtx.createBufferSource();
-    source.buffer = state.audioBuffer;
-    const gainNode = audioCtx.createGain();
-    const dest = audioCtx.createMediaStreamDestination();
-    const now = audioCtx.currentTime;
-
-    if (fadeInSec > 0) { gainNode.gain.setValueAtTime(0.001, now); gainNode.gain.linearRampToValueAtTime(1.0, now + Math.min(fadeInSec, totalDur / 2)); }
-    else gainNode.gain.setValueAtTime(1.0, now);
-    if (fadeOutSec > 0 && totalDur > fadeOutSec) { gainNode.gain.setValueAtTime(1.0, now + totalDur - fadeOutSec); gainNode.gain.linearRampToValueAtTime(0.001, now + totalDur); }
-
-    source.connect(gainNode); gainNode.connect(dest);
-    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
-    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: resMode === '1080' ? 8000000 : 6000000 });
-    const chunks = [];
-    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-    const done = new Promise(r => recorder.onstop = r);
-
-    recorder.start(250);
-    await video.play();
-    source.start(0);
-
-    const t0 = performance.now();
-    function drawFrame() {
-      const elapsed = (performance.now() - t0) / 1000;
-      if (elapsed >= totalDur) { video.pause(); try { source.stop(); } catch {} recorder.stop(); return; }
-      ctx2d.drawImage(video, 0, 0, width, height);
-      let alpha = 0;
-      if (fadeInSec > 0 && elapsed < fadeInSec) alpha = 1 - (elapsed / fadeInSec);
-      else if (fadeOutSec > 0 && elapsed > totalDur - fadeOutSec) alpha = (elapsed - (totalDur - fadeOutSec)) / fadeOutSec;
-      if (alpha > 0) { ctx2d.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, alpha))})`; ctx2d.fillRect(0, 0, width, height); }
-      const pct = Math.min(99, Math.round((elapsed / totalDur) * 100));
-      progBar.style.width = pct + '%';
-      progText.textContent = `🎬 กำลังเรนเดอร์ MV: ${pct}% (${formatTime(elapsed)} / ${formatTime(totalDur)})`;
-      requestAnimationFrame(drawFrame);
-    }
-    requestAnimationFrame(drawFrame);
-
-    await done;
-    audioCtx.close();
-
-    state.mergedBlob = new Blob(chunks, { type: mimeType });
-    if (state.mergedUrl) URL.revokeObjectURL(state.mergedUrl);
-    state.mergedUrl = URL.createObjectURL(state.mergedBlob);
-
-    progBar.style.width = '100%';
-    progText.textContent = '✅ รวมไฟล์เสร็จสมบูรณ์!';
-    document.getElementById('mergedVideoPreview').src = state.mergedUrl;
-    const dl = document.getElementById('downloadMergedBtn');
-    dl.href = state.mergedUrl;
-    dl.download = `${(document.getElementById('songTitle').value.trim() || 'Ghosting-MV')}.webm`;
-    document.getElementById('mergedResultBox').classList.remove('hidden');
-  } catch (err) {
-    progText.textContent = '❌ รวมไฟล์ไม่สำเร็จ: ' + err.message;
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-// ==================== TAB 4: SMART SHORTS 9:16 ====================
-function setCutMode(mode) {
-  state.cutMode = mode;
-  document.getElementById('autoCutPanel').classList.toggle('hidden', mode !== 'auto');
-  document.getElementById('modeAutoBtn').className = mode === 'auto' ? 'btn-purple px-4 py-2 rounded-xl text-sm' : 'btn-dark px-4 py-2 rounded-xl text-sm';
-  document.getElementById('modeManualBtn').className = mode === 'manual' ? 'btn-purple px-4 py-2 rounded-xl text-sm' : 'btn-dark px-4 py-2 rounded-xl text-sm';
-  analyzeFadeAtCutPoints();
-}
-
-function computeRmsProfile(audioBuffer) {
-  const data = audioBuffer.getChannelData(0);
-  const step = Math.floor(audioBuffer.sampleRate * 0.1);
-  const profile = [];
-  for (let i = 0; i < data.length; i += step) {
-    let sum = 0;
-    const end = Math.min(i + step, data.length);
-    for (let j = i; j < end; j++) sum += data[j] * data[j];
-    profile.push(Math.sqrt(sum / (end - i)));
-  }
-  state.rmsProfile = profile;
-}
-
-function estimateHookFromLyrics() {
-  const lyrics = document.getElementById('songLyrics').value.trim();
-  if (!lyrics) return { ratio: 0.30, label: 'ไม่พบเนื้อเพลงหน้า 1 (วิเคราะห์จากพลังงานเสียงพีคสุดแทน)' };
-  const lines = lyrics.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const idx = lines.findIndex(l => /\[(chorus|hook|ท่อนฮุก|ฮุก)\]/i.test(l));
-  if (idx === -1) return { ratio: 0.32, label: 'ไม่พบแท็ก [Chorus]/[Hook] ในเนื้อเพลง (หาช่วงพีคจากคลื่นเสียงแทน)' };
-  const ratio = Math.max(0.12, Math.min(0.75, idx / Math.max(1, lines.length)));
-  return { ratio, label: `พบท่อนฮุก "${lines[idx]}" ที่บรรทัด ${idx + 1}/${lines.length} (~${Math.round(ratio * 100)}% ของเพลง)` };
-}
-
-function findNearestQuietPoint(targetSec, windowSec = 3.5) {
-  const p = state.rmsProfile;
-  if (!p.length) return targetSec;
-  const s = Math.max(0, Math.floor((targetSec - windowSec) * 10));
-  const e = Math.min(p.length - 1, Math.floor((targetSec + windowSec) * 10));
-  let best = Math.min(p.length - 1, Math.max(0, Math.floor(targetSec * 10)));
-  let minVal = Infinity;
-  for (let i = s; i <= e; i++) { if (p[i] < minVal) { minVal = p[i]; best = i; } }
-  return best / 10;
-}
-
-function runSmartAutoAnalysis() {
-  if (!state.audioBuffer) return alert('กรุณาโหลดไฟล์เพลงก่อนครับ');
-  const dur = state.audioBuffer.duration;
-  const targetLen = parseFloat(document.getElementById('autoCutDuration').value) || 30;
-  const hook = estimateHookFromLyrics();
-  const approxStart = dur * hook.ratio;
-  const searchMin = Math.max(5, approxStart - 25);
-  const searchMax = Math.min(dur - targetLen - 1, approxStart + 25);
-
-  let bestStart = Math.max(0, Math.min(dur - targetLen, approxStart));
-  let maxEnergy = -1;
-  const winBuckets = Math.floor(targetLen * 10);
-  for (let s = Math.floor(searchMin * 10); s <= Math.floor(searchMax * 10); s += 5) {
-    let energy = 0;
-    for (let k = s; k < Math.min(state.rmsProfile.length, s + winBuckets); k++) energy += state.rmsProfile[k];
-    if (energy > maxEnergy) { maxEnergy = energy; bestStart = s / 10; }
-  }
-
-  const snappedStart = findNearestQuietPoint(bestStart, 3.0);
-  const snappedEnd = findNearestQuietPoint(Math.min(dur, snappedStart + targetLen), 2.5);
-  document.getElementById('cutStartSec').value = snappedStart.toFixed(1);
-  document.getElementById('cutEndSec').value = Math.max(snappedStart + 5, snappedEnd).toFixed(1);
-  onManualTimeChange(hook.label);
-}
-
-function onManualTimeChange(note = '') {
-  const s = parseFloat(document.getElementById('cutStartSec').value) || 0;
-  const e = parseFloat(document.getElementById('cutEndSec').value) || 30;
-  document.getElementById('cutStartFmt').textContent = formatTime(s);
-  document.getElementById('cutEndFmt').textContent = formatTime(e);
-  drawWaveform();
-  analyzeFadeAtCutPoints(note);
-}
-
-function analyzeFadeAtCutPoints(hookNote = '') {
-  if (!state.rmsProfile.length) return;
-  const s = parseFloat(document.getElementById('cutStartSec').value) || 0;
-  const e = parseFloat(document.getElementById('cutEndSec').value) || 30;
-  const avg = state.rmsProfile.reduce((a, b) => a + b, 0) / state.rmsProfile.length;
-  const sRms = state.rmsProfile[Math.min(state.rmsProfile.length - 1, Math.floor(s * 10))] || 0;
-  const eRms = state.rmsProfile[Math.min(state.rmsProfile.length - 1, Math.floor(e * 10))] || 0;
-
-  const needIn = sRms > avg * 0.45;
-  const needOut = eRms > avg * 0.45;
-  document.getElementById('cutFadeInCheck').checked = needIn;
-  document.getElementById('cutFadeInSec').value = needIn ? '1.2' : '0.3';
-  document.getElementById('cutFadeOutCheck').checked = needOut;
-  document.getElementById('cutFadeOutSec').value = needOut ? '1.8' : '0.5';
-
-  const lines = [];
-  if (hookNote) lines.push(`🎯 <b>ท่อนฮุก:</b> ${hookNote}`);
-  lines.push(`⏱ <b>ช่วงที่ตัด:</b> ${formatTime(s)} → ${formatTime(e)} (ยาว ${(e - s).toFixed(1)} วิ)`);
-  lines.push(needIn
-    ? `⚠️ <b>จุดเริ่ม (${formatTime(s)}):</b> เสียงกำลังดังต่อเนื่อง → <span class="text-cyan-300 font-bold">เปิด Fade In 1.2 วิ ให้อัตโนมัติ</span>`
-    : `✅ <b>จุดเริ่ม (${formatTime(s)}):</b> ตรงช่วงเงียบ/เสียงเบาพอดี`);
-  lines.push(needOut
-    ? `⚠️ <b>จุดจบ (${formatTime(e)}):</b> เสียงยังไม่เงียบ (ถ้าตัดดื้อๆ จะขาดกลางคำ) → <span class="text-rose-300 font-bold">เปิด Fade Out 1.8 วิ ให้อัตโนมัติ</span>`
-    : `✅ <b>จุดจบ (${formatTime(e)}):</b> จบตรงช่วงเงียบพอดี เนียนไม่ต้อง Fade ยาว`);
-  document.getElementById('analysisBody').innerHTML = lines.join('<br/>');
-}
-
-function drawWaveform() {
-  const canvas = document.getElementById('waveformCanvas');
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  if (!state.rmsProfile.length || !state.audioBuffer) return;
-
-  const dur = state.audioBuffer.duration;
-  const s = parseFloat(document.getElementById('cutStartSec').value) || 0;
-  const e = parseFloat(document.getElementById('cutEndSec').value) || 30;
-  ctx.fillStyle = 'rgba(139, 92, 246, 0.28)';
-  ctx.fillRect((s / dur) * w, 0, Math.max(2, ((e - s) / dur) * w), h);
-
-  const maxRms = Math.max(...state.rmsProfile, 0.01);
-  const barW = w / state.rmsProfile.length;
-  for (let i = 0; i < state.rmsProfile.length; i++) {
-    const barH = (state.rmsProfile[i] / maxRms) * (h * 0.86);
-    const inSel = (i / 10) >= s && (i / 10) <= e;
-    ctx.fillStyle = inSel ? '#22d3ee' : '#334155';
-    ctx.fillRect(i * barW, (h - barH) / 2, Math.max(1, barW - 0.5), barH);
-  }
-}
-
-document.getElementById('waveformCanvas').addEventListener('click', (ev) => {
-  if (!state.audioBuffer) return;
-  const rect = ev.target.getBoundingClientRect();
-  const clicked = ((ev.clientX - rect.left) / rect.width) * state.audioBuffer.duration;
-  const curLen = Math.max(5, (parseFloat(document.getElementById('cutEndSec').value) - parseFloat(document.getElementById('cutStartSec').value)) || 30);
-  document.getElementById('cutStartSec').value = clicked.toFixed(1);
-  document.getElementById('cutEndSec').value = Math.min(state.audioBuffer.duration, clicked + curLen).toFixed(1);
-  onManualTimeChange('ตั้งเวลาเริ่มต้นจากการคลิกกราฟคลื่นเสียง');
-});
-
-function previewCutAudio() {
-  if (!state.audioBuffer) return alert('ยังไม่มีไฟล์เพลงครับ');
-  stopPreviewAudio();
-  const s = parseFloat(document.getElementById('cutStartSec').value) || 0;
-  const e = parseFloat(document.getElementById('cutEndSec').value) || 30;
-  const dur = Math.max(1, e - s);
-  const fIn = document.getElementById('cutFadeInCheck').checked ? (parseFloat(document.getElementById('cutFadeInSec').value) || 0) : 0;
-  const fOut = document.getElementById('cutFadeOutCheck').checked ? (parseFloat(document.getElementById('cutFadeOutSec').value) || 0) : 0;
-
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const src = ctx.createBufferSource();
-  src.buffer = state.audioBuffer;
-  const gain = ctx.createGain();
-  const now = ctx.currentTime;
-  if (fIn > 0) { gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(1, now + Math.min(fIn, dur / 2)); }
-  else gain.gain.setValueAtTime(1, now);
-  if (fOut > 0 && dur > fOut) { gain.gain.setValueAtTime(1, now + dur - fOut); gain.gain.linearRampToValueAtTime(0.001, now + dur); }
-  src.connect(gain); gain.connect(ctx.destination);
-  src.start(0, s, dur);
-  state.previewCtx = ctx; state.previewSource = src;
-}
-
-function stopPreviewAudio() {
-  try { state.previewSource?.stop(); } catch {}
-  try { state.previewCtx?.close(); } catch {}
-}
-
-async function renderShortClip() {
-  const visualKind = document.getElementById('visualKind').value;
-  const srcVideoUrl = state.mergedUrl || state.videoUrl;
-  if (!state.audioBuffer) return alert('ต้องมีไฟล์เพลงก่อนตัดช็อตครับ');
-  if (visualKind === 'clip' && !srcVideoUrl) return alert('เลือกใช้คลิป แต่ยังไม่ได้อัปโหลดคลิปจาก Flow (หรือเปลี่ยนแหล่งภาพเป็น "ภาพปก")');
-  if (visualKind === 'image' && !state.coverDataUrl) return alert('เลือกใช้ภาพปก แต่ยังไม่ได้อัปโหลดรูปปกในหน้า 2');
-
-  const s = parseFloat(document.getElementById('cutStartSec').value) || 0;
-  const e = parseFloat(document.getElementById('cutEndSec').value) || 30;
-  const clipDur = Math.max(2, e - s);
-  const fIn = document.getElementById('cutFadeInCheck').checked ? (parseFloat(document.getElementById('cutFadeInSec').value) || 0) : 0;
-  const fOut = document.getElementById('cutFadeOutCheck').checked ? (parseFloat(document.getElementById('cutFadeOutSec').value) || 0) : 0;
-  const fitMode = document.getElementById('shortsFit').value;
-  const textMode = document.getElementById('shortsTextMode').value;
-  const fontName = document.getElementById('shortsFont').value;
-
-  const progText = document.getElementById('cutProgressText');
-  progText.textContent = '✂️ กำลังเรนเดอร์คลิปช็อต 9:16 พร้อม Fade...';
-
-  let mediaEl;
-  if (visualKind === 'clip') {
-    mediaEl = document.createElement('video');
-    mediaEl.src = srcVideoUrl;
-    mediaEl.muted = true;
-    mediaEl.loop = true;
-    await new Promise((res, rej) => { mediaEl.onloadedmetadata = res; mediaEl.onerror = rej; });
-  } else {
-    mediaEl = new Image();
-    mediaEl.src = state.coverDataUrl;
-    await new Promise((res, rej) => { mediaEl.onload = res; mediaEl.onerror = rej; });
-  }
-
-  const cw = 720, ch = 1280;
-  const canvas = document.createElement('canvas');
-  canvas.width = cw; canvas.height = ch;
-  const ctx2d = canvas.getContext('2d');
-
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const source = audioCtx.createBufferSource();
-  source.buffer = state.audioBuffer;
-  const gain = audioCtx.createGain();
-  const dest = audioCtx.createMediaStreamDestination();
-  const now = audioCtx.currentTime;
-  if (fIn > 0) { gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(1, now + Math.min(fIn, clipDur / 2)); }
-  else gain.gain.setValueAtTime(1, now);
-  if (fOut > 0 && clipDur > fOut) { gain.gain.setValueAtTime(1, now + clipDur - fOut); gain.gain.linearRampToValueAtTime(0.001, now + clipDur); }
-  source.connect(gain); gain.connect(dest);
-
-  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
-  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
-  const chunks = [];
-  recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
-  const done = new Promise(r => recorder.onstop = r);
-
-  recorder.start(250);
-  if (visualKind === 'clip') await mediaEl.play();
-  source.start(0, s, clipDur);
-
-  const overlayText = textMode === 'auto'
-    ? (document.getElementById('songTitle').value.trim() || 'Ghosting Music')
-    : (textMode === 'manual' ? document.getElementById('manualShortText').value.trim() : '');
-
-  const t0 = performance.now();
-  function draw9x16() {
-    const el = (performance.now() - t0) / 1000;
-    if (el >= clipDur) { if (visualKind === 'clip') mediaEl.pause(); try { source.stop(); } catch {} recorder.stop(); return; }
-
-    const vw = visualKind === 'clip' ? (mediaEl.videoWidth || 1280) : mediaEl.naturalWidth;
-    const vh = visualKind === 'clip' ? (mediaEl.videoHeight || 720) : mediaEl.naturalHeight;
-    const targetRatio = cw / ch, srcRatio = vw / vh;
-
-    ctx2d.clearRect(0, 0, cw, ch);
-    if (fitMode === 'fit') {
-      ctx2d.save();
-      ctx2d.filter = 'blur(24px) brightness(0.45)';
-      let bsx = 0, bsy = 0, bsw = vw, bsh = vh;
-      if (srcRatio > targetRatio) { bsw = vh * targetRatio; bsx = (vw - bsw) / 2; }
-      else { bsh = vw / targetRatio; bsy = (vh - bsh) / 2; }
-      ctx2d.drawImage(mediaEl, bsx, bsy, bsw, bsh, 0, 0, cw, ch);
-      ctx2d.restore();
-      const drawW = cw, drawH = cw / srcRatio;
-      ctx2d.drawImage(mediaEl, 0, (ch - drawH) / 2, drawW, drawH);
-    } else {
-      let sx = 0, sy = 0, sw = vw, sh = vh;
-      if (srcRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
-      else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
-      ctx2d.drawImage(mediaEl, sx, sy, sw, sh, 0, 0, cw, ch);
-    }
-
-    if (overlayText) {
-      ctx2d.save();
-      ctx2d.font = `700 40px "${fontName}", sans-serif`;
-      ctx2d.textAlign = 'center';
-      ctx2d.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx2d.fillRect(40, 120, cw - 80, 74);
-      ctx2d.fillStyle = '#ffffff';
-      ctx2d.fillText(overlayText.slice(0, 32), cw / 2, 170);
-      ctx2d.restore();
-    }
-
-    let alpha = 0;
-    if (fIn > 0 && el < fIn) alpha = 1 - (el / fIn);
-    else if (fOut > 0 && el > clipDur - fOut) alpha = (el - (clipDur - fOut)) / fOut;
-    if (alpha > 0) { ctx2d.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, alpha))})`; ctx2d.fillRect(0, 0, cw, ch); }
-
-    progText.textContent = `✂️ กำลังตัดช็อต 9:16: ${Math.min(99, Math.round((el / clipDur) * 100))}%`;
-    requestAnimationFrame(draw9x16);
-  }
-  requestAnimationFrame(draw9x16);
-
-  await done;
-  audioCtx.close();
-
-  const shortUrl = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
-  document.getElementById('shortVideoPreview').src = shortUrl;
-  const dl = document.getElementById('downloadShortBtn');
-  dl.href = shortUrl;
-  dl.download = `${(document.getElementById('songTitle').value.trim() || 'Ghosting')}-Short-9x16.webm`;
-  document.getElementById('shortResultBox').classList.remove('hidden');
-  progText.textContent = '✅ ตัดช็อต 9:16 เสร็จแล้ว!';
-}
-
-// ==================== TAB 5: PROJECT VAULT ====================
-function getProjects() { return JSON.parse(localStorage.getItem('ghosting_projects') || '[]'); }
-function saveProjects(arr) { localStorage.setItem('ghosting_projects', JSON.stringify(arr)); renderVaultList(); }
-
-function saveCurrentProject() {
-  const arr = getProjects();
-  arr.unshift({
-    id: Date.now(),
-    date: new Date().toLocaleString('th-TH'),
-    provider: document.getElementById('musicProvider').value,
-    model: document.getElementById('modelSelect').value,
-    channel: document.getElementById('channelName').value,
-    title: document.getElementById('songTitle').value.trim() || 'Untitled',
-    style: document.getElementById('songStyle').value.trim(),
-    lyrics: document.getElementById('songLyrics').value.trim(),
-    coverPrompt: document.getElementById('coverPrompt').value.trim(),
-    motionPrompt: document.getElementById('motionPrompt').value.trim()
-  });
-  saveProjects(arr);
-  alert('บันทึกลงคลังโปรเจกต์เรียบร้อย!');
-}
-
-function renderVaultList() {
-  const arr = getProjects();
-  document.getElementById('vaultCount').textContent = arr.length;
-  const list = document.getElementById('vaultList');
-  if (!arr.length) { list.innerHTML = '<div class="text-slate-400">ยังไม่มีโปรเจกต์ที่บันทึกไว้</div>'; return; }
-  list.innerHTML = arr.map(p => `
-    <div class="subcard p-3.5 flex flex-wrap items-center justify-between gap-2">
-      <div>
-        <div class="font-semibold text-white">${p.title} <span class="text-xs text-cyan-400">${p.channel ? '[' + p.channel + ']' : ''}</span></div>
-        <div class="text-xs text-slate-400">${p.date} • ${p.provider || 'kie'}</div>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="loadProject(${p.id})" class="btn-cyan px-3 py-1 rounded-lg text-xs">โหลด</button>
-        <button onclick="deleteProject(${p.id})" class="btn-red px-3 py-1 rounded-lg text-xs">ลบ</button>
-      </div>
+      </section>
     </div>
-  `).join('');
-}
+  </div>
 
-function loadProject(id) {
-  const p = getProjects().find(x => x.id === id);
-  if (!p) return;
-  if (p.provider && PROVIDER_SPECS[p.provider]) {
-    document.getElementById('musicProvider').value = p.provider;
-    onProviderChange();
-  }
-  if (p.model) document.getElementById('modelSelect').value = p.model;
-  document.getElementById('channelName').value = p.channel || '';
-  document.getElementById('coverChannel').value = p.channel || '';
-  document.getElementById('songTitle').value = p.title || '';
-  document.getElementById('songStyle').value = p.style || '';
-  document.getElementById('songLyrics').value = p.lyrics || '';
-  document.getElementById('coverPrompt').value = p.coverPrompt || '';
-  document.getElementById('motionPrompt').value = p.motionPrompt || '';
-  syncPipelineBadges();
-  goTab(1);
-}
-
-function deleteProject(id) { saveProjects(getProjects().filter(x => x.id !== id)); }
-function exportProjectsJSON() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(getProjects(), null, 2)], { type: 'application/json' }));
-  a.download = 'ghosting-studio-vault-backup.json';
-  a.click();
-}
-function importProjectsJSON(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try { const parsed = JSON.parse(r.result); if (Array.isArray(parsed)) { saveProjects(parsed); alert('นำเข้าคลังโปรเจกต์เรียบร้อย!'); } }
-    catch { alert('ไฟล์ JSON ไม่ถูกต้อง'); }
-  };
-  r.readAsText(file);
-}
-
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-function formatTime(sec) {
-  const s = Math.max(0, sec);
-  const m = Math.floor(s / 60);
-  const rem = (s % 60).toFixed(1).padStart(4, '0');
-  return `${String(m).padStart(2, '0')}:${rem}`;
-}
-</script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

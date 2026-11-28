@@ -128,7 +128,7 @@ $('btnRemoveCoverImg').addEventListener('click', clearCoverImage);
 // ---------------- Navigation ----------------
 function showTab(name) {
   document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
-  ['create', 'cover', 'projects', 'settings'].forEach((t) => {
+  ['create', 'cover', 'merge', 'shorts', 'projects', 'settings'].forEach((t) => {
     $('tab-' + t).classList.toggle('hidden', t !== name);
   });
 }
@@ -467,11 +467,71 @@ function setMusicProgress({ percent = 0, title = '', detail = '', isError = fals
             } catch(err){button.textContent=err.message;}finally{button.disabled=false;}
           };actions.append(button);
         }
+        const sendMergeBtn = document.createElement('button');
+        sendMergeBtn.type = 'button';
+        sendMergeBtn.className = 'btn sm';
+        sendMergeBtn.textContent = '🎬 ส่งไปรวมไฟล์ MV';
+        sendMergeBtn.onclick = async () => {
+          sendMergeBtn.disabled = true;
+          sendMergeBtn.textContent = 'กำลังโหลดเข้าหน้ารวมไฟล์...';
+          try {
+            const resp = await fetch(t.wavUrl || url);
+            const blob = await resp.blob();
+            await window.ghostingLoadMediaAudio(blob, (t.title || 'Ghosting_Track') + (t.wavUrl ? '.wav' : '.mp3'));
+            showTab('merge');
+          } catch {
+            alert('เบราว์เซอร์ติด CORS ตอนดึงไฟล์ตรง กรุณากด "ดาวน์โหลดเพลง" แล้วเลือกไฟล์ในหน้ารวมไฟล์ MV ค่ะ');
+            showTab('merge');
+          } finally {
+            sendMergeBtn.disabled = false;
+            sendMergeBtn.textContent = '🎬 ส่งไปรวมไฟล์ MV';
+          }
+        };
+        actions.append(sendMergeBtn);
         div.append(actions);
       }
       list.append(div);
     });
   }
+}
+
+
+async function autoConvertTracksToWavIfSelected(provider, taskId, tracks, epoch) {
+  const fmt = $('songFormat')?.value || 'wav';
+  if (fmt !== 'wav' || provider !== 'kie' || !Array.isArray(tracks) || !tracks.length) return tracks;
+  const updated = tracks.map(t => ({ ...t }));
+  setMusicProgress({
+    percent: 96,
+    title: '🔄 สร้างเพลงเสร็จแล้ว — กำลังแปลงไฟล์เป็น WAV อัตโนมัติ (ค่าเริ่มต้น)...',
+    detail: `Task ID: ${taskId} • กำลังขอไฟล์ WAV คุณภาพสูงสุดจาก KIE.AI`,
+    tracks: updated, trackTask: taskId, trackProvider: provider
+  });
+  for (let i = 0; i < updated.length; i++) {
+    const t = updated[i];
+    if (t.wavUrl || !t.id) continue;
+    const key = JSON.stringify(['wav', currentUser?.uid || 'local', taskId, t.id]);
+    try {
+      let wid = localStorage.getItem(key);
+      if (!wid || wid === 'pending') {
+        localStorage.setItem(key, 'pending');
+        const res = await callMusicApi('wav', 'kie', { taskId, audioId: t.id });
+        if (!res.ok || !res.wavTaskId) { localStorage.removeItem(key); continue; }
+        wid = res.wavTaskId;
+        localStorage.setItem(key, wid);
+      }
+      for (let n = 0; n < 35; n++) {
+        if (epoch !== pollEpoch) return updated;
+        const st = await callMusicApi('wavStatus', 'kie', { wavTaskId: wid });
+        if (st.ok && st.complete && st.wavUrl) {
+          updated[i].wavUrl = st.wavUrl;
+          updated[i].audioUrl = st.wavUrl;
+          break;
+        }
+        await new Promise(r => setTimeout(r, 3500));
+      }
+    } catch {}
+  }
+  return updated;
 }
 
 async function downloadFinishedTracks(provider, taskId, tracks, epoch) {
@@ -480,14 +540,16 @@ async function downloadFinishedTracks(provider, taskId, tracks, epoch) {
     const storageKey = JSON.stringify(['download', currentUser?.uid || 'local',provider,taskId,t.id || i]);
     if (sessionStorage.getItem(storageKey)) continue;
     try {
-      const response = await fetch(t.audioUrl || t.wavUrl,{credentials:'omit'});
+      const preferWav = ($('songFormat')?.value || 'wav') === 'wav';
+      const dlTargetUrl = preferWav ? (t.wavUrl || t.audioUrl) : (t.audioUrl || t.wavUrl);
+      const response = await fetch(dlTargetUrl,{credentials:'omit'});
       if (!response.ok) throw Error();
       const blob = await response.blob();
       if (!blob.size || /text|json/i.test(blob.type)) throw Error();
       if (epoch !== pollEpoch) return;
       const a = document.createElement('a');
       a.href=URL.createObjectURL(blob);
-      a.download=(t.title || 'เพลง').replace(/[\\/:*?"<>|]/g,'_')+'_'+(i+1)+(/wav/i.test(blob.type)?'.wav':'.mp3');
+      a.download=(t.title || 'เพลง').replace(/[\\/:*?"<>|]/g,'_')+'_'+(i+1)+(/wav/i.test(blob.type)||/\.wav(?:\?|$)/i.test(dlTargetUrl)?'.wav':'.mp3');
       document.body.append(a);a.click();a.remove();
       sessionStorage.setItem(storageKey,'1');
       setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -536,14 +598,16 @@ async function startPollingTask(provider, taskId, startedAt = Date.now()) {
         return;
       } else if (r.complete) {
         stopPolling();
+        const finalTracks = await autoConvertTracksToWavIfSelected(provider, taskId, r.tracks || [], pollEpoch);
+        const isWavMode = ($('songFormat')?.value || 'wav') === 'wav';
         setMusicProgress({
           percent: 100,
-          title: `✅ ${r.label} (${r.tracks?.length || 0} แทร็ก)`,
+          title: `✅ ${r.label} (${finalTracks.length} แทร็ก${isWavMode ? ' · WAV' : ''})`,
           detail: `Task ID: ${taskId} • พร้อมฟังและดาวน์โหลดด้านล่าง`,
           raw: r.raw || r,
-          tracks: r.tracks || [], trackTask:taskId, trackProvider:provider
+          tracks: finalTracks, trackTask:taskId, trackProvider:provider
         });
-        await downloadFinishedTracks(provider,taskId,r.tracks || [],pollEpoch);
+        await downloadFinishedTracks(provider,taskId,finalTracks,pollEpoch);
         return;
       } else {
         // ขยับ % ให้ลื่นไหลตามสถานะจริงของ API
@@ -588,7 +652,7 @@ $('btnGenerateSong').addEventListener('click', async () => {
     setMusicProgress({
       percent: 0,
       title: `⚠️ ยังไม่ได้ใส่ API Key ของ ${provider}`,
-      detail: 'ไปกรอกคีย์ที่แท็บ "4. ตั้งค่าคีย์ API" ก่อนนะคะ',
+      detail: 'ไปกรอกคีย์ที่แท็บ "6. ตั้งค่าคีย์ API" ก่อนนะคะ',
       isError: true,
       tracks: []
     });
@@ -764,7 +828,7 @@ $('btnSaveProject').addEventListener('click', async () => {
   setMusicProgress({
     percent: 100,
     title: `💾 บันทึก "${title}" ลงคลังโปรเจกต์เรียบร้อยแล้ว`,
-    detail: 'สามารถเปิดแก้ไขย้อนหลังได้ที่แท็บ 3. คลังโปรเจกต์'
+    detail: 'สามารถเปิดแก้ไขย้อนหลังได้ที่แท็บ 5. คลังโปรเจกต์'
   });
 });
 
@@ -864,3 +928,455 @@ function syncProviderKeyLink(){
 }
 $('musicProvider').addEventListener('change',()=>{stopPolling();$('resumeTaskId').value='';$('songModel').replaceChildren(...providerModels[$('musicProvider').value].map(model=>new Option(model,model)));syncProviderKeyLink();});
 syncProviderKeyLink();
+
+
+// ============================================================
+// MV MERGE (Mute Original 100% + Fade In/Out) & SMART SHORTS 9:16
+// ============================================================
+const mediaState = {
+  audioBlob: null,
+  audioUrl: null,
+  audioName: '',
+  audioBuffer: null,
+  rmsProfile: [],
+  videoBlob: null,
+  videoUrl: null,
+  videoName: '',
+  mergedBlob: null,
+  mergedUrl: null,
+  cutMode: 'auto',
+  previewSource: null,
+  previewCtx: null
+};
+
+function fmtTimeSec(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(s / 60);
+  const rem = (s % 60).toFixed(1).padStart(4, '0');
+  return `${String(m).padStart(2, '0')}:${rem}`;
+}
+
+function computeRms(audioBuffer) {
+  const data = audioBuffer.getChannelData(0);
+  const step = Math.max(1, Math.floor(audioBuffer.sampleRate * 0.1));
+  const out = [];
+  for (let i = 0; i < data.length; i += step) {
+    let sum = 0;
+    const end = Math.min(i + step, data.length);
+    for (let j = i; j < end; j++) sum += data[j] * data[j];
+    out.push(Math.sqrt(sum / (end - i)));
+  }
+  mediaState.rmsProfile = out;
+}
+
+async function loadMediaAudio(blob, name) {
+  if (mediaState.audioUrl) URL.revokeObjectURL(mediaState.audioUrl);
+  mediaState.audioBlob = blob;
+  mediaState.audioUrl = URL.createObjectURL(blob);
+  mediaState.audioName = name || 'audio.wav';
+  const ab = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  mediaState.audioBuffer = await ctx.decodeAudioData(ab);
+  computeRms(mediaState.audioBuffer);
+  ctx.close();
+  const dur = mediaState.audioBuffer.duration;
+  if ($('mergeAudioStatus')) $('mergeAudioStatus').textContent = `✅ พร้อมใช้งาน: ${mediaState.audioName} (${fmtTimeSec(dur)})`;
+  if ($('songDurationLabel')) $('songDurationLabel').textContent = `ความยาวเพลง: ${fmtTimeSec(dur)} (${dur.toFixed(1)} วิ)`;
+  drawShortsWaveform();
+  analyzeShortsFade();
+}
+window.ghostingLoadMediaAudio = loadMediaAudio;
+
+function loadMediaVideo(file) {
+  if (!file) return;
+  if (mediaState.videoUrl) URL.revokeObjectURL(mediaState.videoUrl);
+  mediaState.videoBlob = file;
+  mediaState.videoUrl = URL.createObjectURL(file);
+  mediaState.videoName = file.name;
+  if ($('mergeVideoStatus')) $('mergeVideoStatus').textContent = `✅ พร้อมใช้งาน: ${file.name}`;
+}
+
+$('mergeAudioFile')?.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (f) await loadMediaAudio(f, f.name);
+});
+$('mergeVideoFile')?.addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  if (f) loadMediaVideo(f);
+});
+$('shortsTextMode')?.addEventListener('change', (e) => {
+  $('manualShortTextWrap')?.classList.toggle('hidden', e.target.value !== 'manual');
+});
+
+$('btnStartMerge')?.addEventListener('click', async () => {
+  if (!mediaState.audioBuffer || !mediaState.videoUrl) {
+    alert('กรุณาเลือกทั้ง "ไฟล์เพลง WAV/MP3" และ "คลิปวิดีโอจาก Flow" ก่อนค่ะ');
+    return;
+  }
+  const muteOriginal = $('muteOriginalAudio').checked;
+  const loopVideo = $('loopVideoToAudio').checked;
+  const resMode = $('videoResolution').value;
+  const fadeInSec = $('mergeFadeInEnable').checked ? (parseFloat($('mergeFadeInSec').value) || 0) : 0;
+  const fadeOutSec = $('mergeFadeOutEnable').checked ? (parseFloat($('mergeFadeOutSec').value) || 0) : 0;
+
+  const btn = $('btnStartMerge');
+  const progText = $('mergeProgressText');
+  const progWrap = $('mergeProgressWrap');
+  const progBar = $('mergeProgressBar');
+
+  btn.disabled = true;
+  progWrap.classList.remove('hidden');
+  progText.textContent = '⏳ กำลังเตรียม Canvas & ตัดเสียงคลิปต้นฉบับ...';
+
+  try {
+    const video = document.createElement('video');
+    video.src = mediaState.videoUrl;
+    video.muted = muteOriginal;
+    video.loop = loopVideo;
+    video.playsInline = true;
+    await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+
+    const width = resMode === '1080' ? 1920 : (video.videoWidth || 1280);
+    const height = resMode === '1080' ? 1080 : (video.videoHeight || 720);
+    const totalDur = mediaState.audioBuffer.duration;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx2d = canvas.getContext('2d');
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createBufferSource();
+    source.buffer = mediaState.audioBuffer;
+    const gainNode = audioCtx.createGain();
+    const dest = audioCtx.createMediaStreamDestination();
+    const now = audioCtx.currentTime;
+
+    if (fadeInSec > 0) { gainNode.gain.setValueAtTime(0.001, now); gainNode.gain.linearRampToValueAtTime(1.0, now + Math.min(fadeInSec, totalDur / 2)); }
+    else gainNode.gain.setValueAtTime(1.0, now);
+    if (fadeOutSec > 0 && totalDur > fadeOutSec) { gainNode.gain.setValueAtTime(1.0, now + totalDur - fadeOutSec); gainNode.gain.linearRampToValueAtTime(0.001, now + totalDur); }
+
+    source.connect(gainNode); gainNode.connect(dest);
+    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: resMode === '1080' ? 8000000 : 6000000 });
+    const chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    const done = new Promise(r => recorder.onstop = r);
+
+    recorder.start(250);
+    await video.play();
+    source.start(0);
+
+    const t0 = performance.now();
+    function drawFrame() {
+      const elapsed = (performance.now() - t0) / 1000;
+      if (elapsed >= totalDur) { video.pause(); try { source.stop(); } catch {} recorder.stop(); return; }
+      ctx2d.drawImage(video, 0, 0, width, height);
+      let alpha = 0;
+      if (fadeInSec > 0 && elapsed < fadeInSec) alpha = 1 - (elapsed / fadeInSec);
+      else if (fadeOutSec > 0 && elapsed > totalDur - fadeOutSec) alpha = (elapsed - (totalDur - fadeOutSec)) / fadeOutSec;
+      if (alpha > 0) { ctx2d.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, alpha))})`; ctx2d.fillRect(0, 0, width, height); }
+      const pct = Math.min(99, Math.round((elapsed / totalDur) * 100));
+      progBar.style.width = pct + '%';
+      progText.textContent = `🎬 กำลังเรนเดอร์ MV: ${pct}% (${fmtTimeSec(elapsed)} / ${fmtTimeSec(totalDur)})`;
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+
+    await done;
+    audioCtx.close();
+
+    mediaState.mergedBlob = new Blob(chunks, { type: mimeType });
+    if (mediaState.mergedUrl) URL.revokeObjectURL(mediaState.mergedUrl);
+    mediaState.mergedUrl = URL.createObjectURL(mediaState.mergedBlob);
+
+    progBar.style.width = '100%';
+    progText.textContent = '✅ รวมไฟล์ MV เสร็จสมบูรณ์!';
+    $('mergedVideoPreview').src = mediaState.mergedUrl;
+    const dl = $('downloadMergedBtn');
+    dl.href = mediaState.mergedUrl;
+    dl.download = `${($('songTitle')?.value.trim() || 'Ghosting-MV')}.webm`;
+    $('mergedResultBox').classList.remove('hidden');
+  } catch (err) {
+    progText.textContent = '❌ รวมไฟล์ไม่สำเร็จ: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('btnMergeToShorts')?.addEventListener('click', () => {
+  showTab('shorts');
+  drawShortsWaveform();
+  analyzeShortsFade();
+});
+
+// ---- Smart Shorts 9:16 ----
+function setShortsCutMode(mode) {
+  mediaState.cutMode = mode;
+  $('autoCutPanel')?.classList.toggle('hidden', mode !== 'auto');
+  $('modeAutoBtn')?.classList.toggle('primary', mode === 'auto');
+  $('modeManualBtn')?.classList.toggle('primary', mode === 'manual');
+  analyzeShortsFade();
+}
+$('modeAutoBtn')?.addEventListener('click', () => setShortsCutMode('auto'));
+$('modeManualBtn')?.addEventListener('click', () => setShortsCutMode('manual'));
+
+function estimateHookPos() {
+  const lyrics = ($('songLyrics')?.value || $('artLyrics')?.value || '').trim();
+  if (!lyrics) return { ratio: 0.30, label: 'ไม่พบเนื้อเพลง (วิเคราะห์จากช่วงพลังงานเสียงพีคสุด)' };
+  const lines = lyrics.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const idx = lines.findIndex(l => /\[(chorus|hook|ท่อนฮุก|ฮุก)\]/i.test(l));
+  if (idx === -1) return { ratio: 0.32, label: 'ไม่พบแท็ก [Chorus]/[Hook] (ใช้ช่วงพลังงานเสียงพีคสุด)' };
+  const ratio = Math.max(0.12, Math.min(0.75, idx / Math.max(1, lines.length)));
+  return { ratio, label: `พบท่อนฮุก "${lines[idx]}" บรรทัด ${idx + 1}/${lines.length} (~${Math.round(ratio * 100)}%)` };
+}
+
+function findQuietSec(targetSec, winSec = 3.0) {
+  const p = mediaState.rmsProfile;
+  if (!p.length) return targetSec;
+  const s = Math.max(0, Math.floor((targetSec - winSec) * 10));
+  const e = Math.min(p.length - 1, Math.floor((targetSec + winSec) * 10));
+  let best = Math.min(p.length - 1, Math.max(0, Math.floor(targetSec * 10)));
+  let minVal = Infinity;
+  for (let i = s; i <= e; i++) { if (p[i] < minVal) { minVal = p[i]; best = i; } }
+  return best / 10;
+}
+
+$('btnRunAutoHook')?.addEventListener('click', () => {
+  if (!mediaState.audioBuffer) return alert('กรุณาอัปโหลดไฟล์เพลงก่อนค่ะ (อัปในหน้ารวมไฟล์ MV หรือด้านบนได้เลย)');
+  const dur = mediaState.audioBuffer.duration;
+  const targetLen = parseFloat($('autoCutDuration').value) || 30;
+  const hook = estimateHookPos();
+  const approxStart = dur * hook.ratio;
+  const searchMin = Math.max(5, approxStart - 25);
+  const searchMax = Math.min(dur - targetLen - 1, approxStart + 25);
+
+  let bestStart = Math.max(0, Math.min(dur - targetLen, approxStart));
+  let maxEnergy = -1;
+  const winBuckets = Math.floor(targetLen * 10);
+  for (let s = Math.floor(searchMin * 10); s <= Math.floor(searchMax * 10); s += 5) {
+    let energy = 0;
+    for (let k = s; k < Math.min(mediaState.rmsProfile.length, s + winBuckets); k++) energy += mediaState.rmsProfile[k];
+    if (energy > maxEnergy) { maxEnergy = energy; bestStart = s / 10; }
+  }
+  const snappedStart = findQuietSec(bestStart, 3.0);
+  const snappedEnd = findQuietSec(Math.min(dur, snappedStart + targetLen), 2.5);
+  $('cutStartSec').value = snappedStart.toFixed(1);
+  $('cutEndSec').value = Math.max(snappedStart + 5, snappedEnd).toFixed(1);
+  onShortsTimeChange(hook.label);
+});
+
+function onShortsTimeChange(note = '') {
+  const s = parseFloat($('cutStartSec')?.value) || 0;
+  const e = parseFloat($('cutEndSec')?.value) || 30;
+  if ($('cutStartFmt')) $('cutStartFmt').textContent = fmtTimeSec(s);
+  if ($('cutEndFmt')) $('cutEndFmt').textContent = fmtTimeSec(e);
+  drawShortsWaveform();
+  analyzeShortsFade(note);
+}
+$('cutStartSec')?.addEventListener('input', () => onShortsTimeChange());
+$('cutEndSec')?.addEventListener('input', () => onShortsTimeChange());
+
+function analyzeShortsFade(hookNote = '') {
+  if (!mediaState.rmsProfile.length || !$('analysisBody')) return;
+  const s = parseFloat($('cutStartSec').value) || 0;
+  const e = parseFloat($('cutEndSec').value) || 30;
+  const avg = mediaState.rmsProfile.reduce((a, b) => a + b, 0) / mediaState.rmsProfile.length;
+  const sRms = mediaState.rmsProfile[Math.min(mediaState.rmsProfile.length - 1, Math.floor(s * 10))] || 0;
+  const eRms = mediaState.rmsProfile[Math.min(mediaState.rmsProfile.length - 1, Math.floor(e * 10))] || 0;
+  const needIn = sRms > avg * 0.45;
+  const needOut = eRms > avg * 0.45;
+  $('cutFadeInCheck').checked = needIn;
+  $('cutFadeInSec').value = needIn ? '1.2' : '0.3';
+  $('cutFadeOutCheck').checked = needOut;
+  $('cutFadeOutSec').value = needOut ? '1.8' : '0.5';
+
+  const lines = [];
+  if (hookNote) lines.push(`🎯 ท่อนฮุก: ${hookNote}`);
+  lines.push(`⏱ ช่วงที่ตัด: ${fmtTimeSec(s)} → ${fmtTimeSec(e)} (ยาว ${(e - s).toFixed(1)} วิ)`);
+  lines.push(needIn ? `⚠️ จุดเริ่ม (${fmtTimeSec(s)}): เสียงดังต่อเนื่อง → เปิด Fade In 1.2 วิ อัตโนมัติ` : `✅ จุดเริ่ม (${fmtTimeSec(s)}): ตรงช่วงเงียบพอดี`);
+  lines.push(needOut ? `⚠️ จุดจบ (${fmtTimeSec(e)}): เสียงยังไม่เงียบ → เปิด Fade Out 1.8 วิ อัตโนมัติ` : `✅ จุดจบ (${fmtTimeSec(e)}): จบตรงช่วงเงียบพอดี`);
+  $('analysisBody').textContent = lines.join('\n');
+}
+
+function drawShortsWaveform() {
+  const canvas = $('waveformCanvas');
+  if (!canvas || !mediaState.rmsProfile.length || !mediaState.audioBuffer) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const dur = mediaState.audioBuffer.duration;
+  const s = parseFloat($('cutStartSec').value) || 0;
+  const e = parseFloat($('cutEndSec').value) || 30;
+  ctx.fillStyle = 'rgba(6, 182, 212, 0.25)';
+  ctx.fillRect((s / dur) * w, 0, Math.max(2, ((e - s) / dur) * w), h);
+  const maxRms = Math.max(...mediaState.rmsProfile, 0.01);
+  const barW = w / mediaState.rmsProfile.length;
+  for (let i = 0; i < mediaState.rmsProfile.length; i++) {
+    const barH = (mediaState.rmsProfile[i] / maxRms) * (h * 0.85);
+    ctx.fillStyle = ((i / 10) >= s && (i / 10) <= e) ? '#22d3ee' : '#334155';
+    ctx.fillRect(i * barW, (h - barH) / 2, Math.max(1, barW - 0.5), barH);
+  }
+}
+
+$('waveformCanvas')?.addEventListener('click', (ev) => {
+  if (!mediaState.audioBuffer) return;
+  const rect = ev.target.getBoundingClientRect();
+  const clicked = ((ev.clientX - rect.left) / rect.width) * mediaState.audioBuffer.duration;
+  const curLen = Math.max(5, (parseFloat($('cutEndSec').value) - parseFloat($('cutStartSec').value)) || 30);
+  $('cutStartSec').value = clicked.toFixed(1);
+  $('cutEndSec').value = Math.min(mediaState.audioBuffer.duration, clicked + curLen).toFixed(1);
+  onShortsTimeChange('ตั้งเวลาเริ่มต้นจากการคลิกกราฟ');
+});
+
+function stopShortsPreview() {
+  try { mediaState.previewSource?.stop(); } catch {}
+  try { mediaState.previewCtx?.close(); } catch {}
+}
+$('btnStopPreviewAudio')?.addEventListener('click', stopShortsPreview);
+$('btnPreviewCutAudio')?.addEventListener('click', () => {
+  if (!mediaState.audioBuffer) return alert('ยังไม่มีไฟล์เพลงค่ะ');
+  stopShortsPreview();
+  const s = parseFloat($('cutStartSec').value) || 0;
+  const e = parseFloat($('cutEndSec').value) || 30;
+  const dur = Math.max(1, e - s);
+  const fIn = $('cutFadeInCheck').checked ? (parseFloat($('cutFadeInSec').value) || 0) : 0;
+  const fOut = $('cutFadeOutCheck').checked ? (parseFloat($('cutFadeOutSec').value) || 0) : 0;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ctx.createBufferSource();
+  src.buffer = mediaState.audioBuffer;
+  const gain = ctx.createGain();
+  const now = ctx.currentTime;
+  if (fIn > 0) { gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(1, now + Math.min(fIn, dur / 2)); }
+  else gain.gain.setValueAtTime(1, now);
+  if (fOut > 0 && dur > fOut) { gain.gain.setValueAtTime(1, now + dur - fOut); gain.gain.linearRampToValueAtTime(0.001, now + dur); }
+  src.connect(gain); gain.connect(ctx.destination);
+  src.start(0, s, dur);
+  mediaState.previewCtx = ctx; mediaState.previewSource = src;
+});
+
+$('shortsAudioFile')?.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (f) await loadMediaAudio(f, f.name);
+});
+$('shortsVideoFile')?.addEventListener('change', (e) => {
+  const f = e.target.files?.[0];
+  if (f) loadMediaVideo(f);
+});
+
+$('btnRenderShort')?.addEventListener('click', async () => {
+  const visualKind = $('visualKind').value;
+  const srcVideoUrl = mediaState.mergedUrl || mediaState.videoUrl;
+  if (!mediaState.audioBuffer) return alert('กรุณาอัปโหลดไฟล์เพลงก่อนค่ะ');
+  if (visualKind === 'clip' && !srcVideoUrl) return alert('เลือกใช้คลิป แต่ยังไม่ได้อัปโหลดคลิปวิดีโอ (หรือเปลี่ยนแหล่งภาพเป็น "ภาพปก")');
+  if (visualKind === 'image' && !selectedCoverImage?.dataUrl) return alert('เลือกใช้ภาพปก แต่ยังไม่ได้อัปโหลดรูปปกในหน้า 2');
+
+  const s = parseFloat($('cutStartSec').value) || 0;
+  const e = parseFloat($('cutEndSec').value) || 30;
+  const clipDur = Math.max(2, e - s);
+  const fIn = $('cutFadeInCheck').checked ? (parseFloat($('cutFadeInSec').value) || 0) : 0;
+  const fOut = $('cutFadeOutCheck').checked ? (parseFloat($('cutFadeOutSec').value) || 0) : 0;
+  const fitMode = $('shortsFit').value;
+  const textMode = $('shortsTextMode').value;
+
+  const progText = $('cutProgressText');
+  progText.textContent = '✂️ กำลังเรนเดอร์คลิปช็อต 9:16 พร้อม Fade...';
+
+  let mediaEl;
+  if (visualKind === 'clip') {
+    mediaEl = document.createElement('video');
+    mediaEl.src = srcVideoUrl;
+    mediaEl.muted = true;
+    mediaEl.loop = true;
+    await new Promise((res, rej) => { mediaEl.onloadedmetadata = res; mediaEl.onerror = rej; });
+  } else {
+    mediaEl = new Image();
+    mediaEl.src = selectedCoverImage.dataUrl;
+    await new Promise((res, rej) => { mediaEl.onload = res; mediaEl.onerror = rej; });
+  }
+
+  const cw = 720, ch = 1280;
+  const canvas = document.createElement('canvas');
+  canvas.width = cw; canvas.height = ch;
+  const ctx2d = canvas.getContext('2d');
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const source = audioCtx.createBufferSource();
+  source.buffer = mediaState.audioBuffer;
+  const gain = audioCtx.createGain();
+  const dest = audioCtx.createMediaStreamDestination();
+  const now = audioCtx.currentTime;
+  if (fIn > 0) { gain.gain.setValueAtTime(0.001, now); gain.gain.linearRampToValueAtTime(1, now + Math.min(fIn, clipDur / 2)); }
+  else gain.gain.setValueAtTime(1, now);
+  if (fOut > 0 && clipDur > fOut) { gain.gain.setValueAtTime(1, now + clipDur - fOut); gain.gain.linearRampToValueAtTime(0.001, now + clipDur); }
+  source.connect(gain); gain.connect(dest);
+
+  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+  const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 5000000 });
+  const chunks = [];
+  recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data); };
+  const done = new Promise(r => recorder.onstop = r);
+
+  recorder.start(250);
+  if (visualKind === 'clip') await mediaEl.play();
+  source.start(0, s, clipDur);
+
+  const overlayText = textMode === 'auto'
+    ? ($('songTitle')?.value.trim() || $('artTitle')?.value.trim() || 'Ghosting Music')
+    : (textMode === 'manual' ? ($('manualShortText')?.value.trim() || '') : '');
+
+  const t0 = performance.now();
+  function draw9x16() {
+    const el = (performance.now() - t0) / 1000;
+    if (el >= clipDur) { if (visualKind === 'clip') mediaEl.pause(); try { source.stop(); } catch {} recorder.stop(); return; }
+    const vw = visualKind === 'clip' ? (mediaEl.videoWidth || 1280) : mediaEl.naturalWidth;
+    const vh = visualKind === 'clip' ? (mediaEl.videoHeight || 720) : mediaEl.naturalHeight;
+    const targetRatio = cw / ch, srcRatio = vw / vh;
+    ctx2d.clearRect(0, 0, cw, ch);
+    if (fitMode === 'fit') {
+      ctx2d.save();
+      ctx2d.filter = 'blur(24px) brightness(0.45)';
+      let bsx = 0, bsy = 0, bsw = vw, bsh = vh;
+      if (srcRatio > targetRatio) { bsw = vh * targetRatio; bsx = (vw - bsw) / 2; }
+      else { bsh = vw / targetRatio; bsy = (vh - bsh) / 2; }
+      ctx2d.drawImage(mediaEl, bsx, bsy, bsw, bsh, 0, 0, cw, ch);
+      ctx2d.restore();
+      const drawH = cw / srcRatio;
+      ctx2d.drawImage(mediaEl, 0, (ch - drawH) / 2, cw, drawH);
+    } else {
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (srcRatio > targetRatio) { sw = vh * targetRatio; sx = (vw - sw) / 2; }
+      else { sh = vw / targetRatio; sy = (vh - sh) / 2; }
+      ctx2d.drawImage(mediaEl, sx, sy, sw, sh, 0, 0, cw, ch);
+    }
+    if (overlayText) {
+      ctx2d.save();
+      ctx2d.font = '700 40px system-ui, Tahoma, sans-serif';
+      ctx2d.textAlign = 'center';
+      ctx2d.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx2d.fillRect(40, 120, cw - 80, 74);
+      ctx2d.fillStyle = '#ffffff';
+      ctx2d.fillText(overlayText.slice(0, 32), cw / 2, 170);
+      ctx2d.restore();
+    }
+    let alpha = 0;
+    if (fIn > 0 && el < fIn) alpha = 1 - (el / fIn);
+    else if (fOut > 0 && el > clipDur - fOut) alpha = (el - (clipDur - fOut)) / fOut;
+    if (alpha > 0) { ctx2d.fillStyle = `rgba(0,0,0,${Math.min(1, Math.max(0, alpha))})`; ctx2d.fillRect(0, 0, cw, ch); }
+    progText.textContent = `✂️ กำลังตัดช็อต 9:16: ${Math.min(99, Math.round((el / clipDur) * 100))}%`;
+    requestAnimationFrame(draw9x16);
+  }
+  requestAnimationFrame(draw9x16);
+
+  await done;
+  audioCtx.close();
+
+  const shortUrl = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+  $('shortVideoPreview').src = shortUrl;
+  const dl = $('downloadShortBtn');
+  dl.href = shortUrl;
+  dl.download = `${($('songTitle')?.value.trim() || 'Ghosting')}-Short-9x16.webm`;
+  $('shortResultBox').classList.remove('hidden');
+  progText.textContent = '✅ ตัดช็อต 9:16 เสร็จแล้ว!';
+});
